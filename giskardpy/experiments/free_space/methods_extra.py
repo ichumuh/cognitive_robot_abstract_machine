@@ -107,7 +107,9 @@ def field5_path_replan(*, world, chain, start, goal, lower, upper, boxes, **_):
     return trajectory(world, chain, plan(start), plan)
 
 
-from whole_body import whole_body, whole_body_gcs, whole_body_refresh, whole_body_trace
+from whole_body import whole_body, whole_body_locked, whole_body_gcs, whole_body_refresh, whole_body_trace
 
-EXTRA = dict(whole_body=whole_body, whole_body_trace=whole_body_trace, whole_body_refresh=whole_body_refresh, whole_body_gcs=whole_body_gcs, gcs_short=gcs_short, gcs_short_replan=gcs_short_replan, field5=field5,
+from stand import stand_and_reach
+
+EXTRA = dict(stand=stand_and_reach, whole_body=whole_body, whole_body_locked=whole_body_locked, whole_body_trace=whole_body_trace, whole_body_refresh=whole_body_refresh, whole_body_gcs=whole_body_gcs, gcs_short=gcs_short, gcs_short_replan=gcs_short_replan, field5=field5,
              field5_refresh=field5_refresh, field5_path_replan=field5_path_replan)

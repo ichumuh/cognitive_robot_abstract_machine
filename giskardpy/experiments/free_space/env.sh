@@ -11,3 +11,4 @@ done
 export PYTHONPATH="$REPOSITORY:$PYTHONPATH"
 ulimit -v 8000000
 PY="${PY:-$HOME/venvs/cram-env/bin/python}"
+export PATH="$(dirname "$PY"):$PATH"

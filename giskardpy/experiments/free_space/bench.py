@@ -110,6 +110,26 @@ def why_stopped(world):
     return dict(limits=limits, close=close)
 
 
+def base_motion(poses, driving, tick_seconds=0.05):
+    """
+    How the base moved. Slow motion is what makes the casters of the PR2 reorient, and
+    a start is every time it sets off from standing still.
+    """
+    poses = np.array(poses)
+    steps = np.linalg.norm(np.diff(poses[:, :2], axis=0), axis=1)
+    turns = np.abs(np.diff(np.unwrap(poses[:, 2])))
+    # a point half a metre from the center, so that turning counts as moving
+    speed = (steps + 0.5 * turns) / tick_seconds
+    moving = speed > 0.005
+    result = dict(base_m=round(float(steps.sum()), 3), base_turn_deg=round(float(np.degrees(turns.sum())), 1),
+                  base_slow_s=round(tick_seconds * float((moving & (speed < 0.10)).sum()), 2),
+                  base_starts=int(moving[0]) + int((moving[1:] & ~moving[:-1]).sum()) if len(moving) else 0)
+    if driving is not None:
+        free = ~np.array(driving[:len(steps)], bool)
+        result["base_m_not_driving"] = round(float(steps[:len(free)][free].sum()), 3)
+    return result
+
+
 def execute_method(world, method, goal, *, lower, upper, hold=False, title=None, maximum_ticks=1200, before_tick=None):
     robot = world.get_semantic_annotations_by_type(AbstractRobot)[0]
     tip = world.get_kinematic_structure_entity_by_name(TIP)
@@ -134,6 +154,8 @@ def execute_method(world, method, goal, *, lower, upper, hold=False, title=None,
     if view:
         view.show_start(start, path)
     outcome, tips, states, ticks, clearance = "TIMEOUT", [start], [], [], np.inf
+    planar = lambda b: (b[0, 3], b[1, 3], np.arctan2(b[1, 0], b[0, 0]))
+    base_poses = [planar(base_of(world))]
     bodies = robot_bodies_of(world)
     try:
         for tick in range(maximum_ticks):
@@ -143,6 +165,7 @@ def execute_method(world, method, goal, *, lower, upper, hold=False, title=None,
             executor.tick()
             ticks.append(time.perf_counter() - t)
             tips.append(tip_of(world))
+            base_poses.append(planar(base_of(world)))
             states.append(np.array(world.state.positions))
             if view:
                 view.tick(tips[-1], target_of(tips[-1]) if target_of else None)
@@ -173,6 +196,11 @@ def execute_method(world, method, goal, *, lower, upper, hold=False, title=None,
         modes = [bool(m) for m, _ in log]
         result |= dict(driving_s=round(0.05 * sum(modes), 1), switches=sum(a != b for a, b in zip(modes, modes[1:])),
                        driving_at_end=modes[-1], base_cost_start=round(float(log[0][1]), 2), base_cost_end=round(float(log[-1][1]), 2))
+    if getattr(nodes[0], "events", None):
+        result["events"] = nodes[0].events
+        result["checked"] = nodes[0].chooser.checked
+    if len(base_poses) > 1:
+        result |= base_motion(base_poses, [m for m, _ in log] if log else None)
     if outcome != "reached":
         result |= why_stopped(world)
     return result

@@ -116,10 +116,15 @@ class WholeBodyField(FreeSpaceCartesianPosition):
     ticks_without_progress: int = field(default=0, init=False)
     anchor_pose: np.ndarray | None = field(default=None, init=False)
     log: list = field(default_factory=list, init=False)
+    locks_base: bool = False
+    """Whether the base is locked in the QP while it is not driven, instead of held."""
 
     def set_up(self):
         super().set_up()
         data = self.context.float_variable_data
+        self.lock_variable = FloatVariable("base_is_locked")
+        data.register_expression(expression=self.lock_variable)
+        data.set_value(expression=self.lock_variable, value=0.0)
         self.base_target = Point3.create_with_variables("base_target")
         self.base_target.reference_frame = self.kinematic_chain.root
         self.heading = Vector3.create_with_variables("base_heading")
@@ -140,6 +145,10 @@ class WholeBodyField(FreeSpaceCartesianPosition):
             frame_V_current=root_T_base @ Vector3(1, 0, 0, reference_frame=world.get_body_by_name("base_footprint")),
             frame_V_goal=self.heading, cruise_velocity=0.8,
             quadratic_weight=self.drive_weight * self.weight, name="heading")
+        if self.locks_base:
+            for dof in world.get_body_by_name("base_footprint").parent_connection.active_dofs:
+                artifacts.constraints.add_degree_of_freedom_lock(
+                    degree_of_freedom=dof, is_active=self.lock_variable > 0.5)
         return artifacts
 
     def _update_mode(self, cost, base):
@@ -163,6 +172,7 @@ class WholeBodyField(FreeSpaceCartesianPosition):
             direction, cost = self.base_field.lookup(base[:2, 3])
             self._update_mode(cost, base)
             self.log.append((self.driving, cost))
+        data.set_value(expression=self.lock_variable, value=0.0 if self.driving else 1.0)
         if not self.driving:
             anchored = self.anchor > 0 and self.anchor_pose is not None
             if anchored:
@@ -182,6 +192,13 @@ class WholeBodyField(FreeSpaceCartesianPosition):
         data.set_value(expression=self.drive_weight, value=1.0)
         data.set_value(expression=self.root_P_target, value=(base @ np.append(CARRY, 1.0))[:3])
         return None
+
+
+def whole_body_locked(**arguments):
+    """The same, but the base is locked in the QP while it is not driven."""
+    nodes, path, target = whole_body(**arguments)
+    nodes[0].locks_base, nodes[0].anchor = True, 0.0
+    return nodes, path, target
 
 
 def whole_body(*, world, chain, goal, boxes, lower, upper, **_):
