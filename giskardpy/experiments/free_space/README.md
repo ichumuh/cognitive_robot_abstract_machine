@@ -45,3 +45,20 @@ were not used for tuning. They do not record how the base moved. `results/base` 
 is how far it drove, `base_m_not_driving` how much of that while it was not told to drive,
 `base_slow_s` how long it crept, which makes the casters of the PR2 reorient, and `base_starts`
 how often it set off.
+
+`results/held_out` is the test of the locked base on new scenes, at the commit named in
+`version.txt`. All methods but `whole_body` lock the base and choose where to stand in the
+same way. No run ended in a collision violation.
+
+| method | gripper free, reached of 100 | base travel, median | gripper forward, reached of 60 | base travel, median |
+|---|---|---|---|---|
+| `whole_body` | 97 | 1.21 m | 43 | 1.83 m |
+| `stand` | 87 | 0.45 m | 40 | 1.13 m |
+| `stand_trace` | 87 | 0.45 m | 40 | 1.13 m |
+| `stand_gcs` | 87 | 0.48 m | 41 | 1.13 m |
+
+With the base locked, the field read live has no advantage over a path. In the scenes both
+`stand` and `whole_body` reach, `stand` takes 10.8 s instead of 5.7 s, and 19.7 s instead of
+5.4 s with the gripper forward. Most failures of `stand` are windows.
+Choosing where to stand can block a control tick for about a second, which simulated time
+does not include.

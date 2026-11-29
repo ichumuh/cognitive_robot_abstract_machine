@@ -16,7 +16,7 @@ def on_world(m):
         else: world[(x.ns, x.id)] = x
 def on_guidance(m):
     text = next(x.text for x in m.markers if x.type == Marker.TEXT_VIEW_FACING)
-    title = text.split(": ")[0]
+    title = text.split("\n")[0].split(": ")[0]
     r = runs.setdefault(title, dict(n=0, kinds=set(), frames=set(), trail=0, tips=[], times=[], end=None, bad=None, markers=0))
     r["n"] += 1; r["times"].append(time.time())
     for x in m.markers:
