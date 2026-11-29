@@ -1,3 +1,7 @@
+"""
+The symbolic QP, built from the limits of the degrees of freedom and the constraints.
+"""
+
 from __future__ import annotations
 
 import logging
@@ -170,6 +174,7 @@ class QPDataSymbolic:
         direct_limits = DegreeOfFreedomDecisionVariables(
             degrees_of_freedom=self.degrees_of_freedom,
             qp_controller_config=self.qp_controller_config,
+            locks=self.constraint_collection.degree_of_freedom_locks,
         ).direct_limits()
         return QPVariableAccumulator(
             quadratic_weights=[direct_limits.quadratic_weights],

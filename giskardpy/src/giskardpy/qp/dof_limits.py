@@ -15,6 +15,7 @@ from uuid import UUID
 import numpy as np
 
 import krrood.symbolic_math.symbolic_math as sm
+from giskardpy.qp.degree_of_freedom_lock import DegreeOfFreedomLock
 from giskardpy.qp.exceptions import (
     DegreeOfFreedomBrakingExceedsHorizonError,
     MismatchedLimitLengthsError,
@@ -338,6 +339,7 @@ class DegreeOfFreedomLimitProfiler:
         *,
         degree_of_freedom_symbols: DerivativeMap[FloatVariable],
         limits: DegreeOfFreedomLimits[float],
+        is_locked: sm.Scalar | None = None,
         epsilon: float = 0.00001,
     ) -> DegreeOfFreedomLimits[sm.Vector]:
         """
@@ -348,6 +350,8 @@ class DegreeOfFreedomLimitProfiler:
         :param degree_of_freedom_symbols: Symbolic current state of the degree of
             freedom.
         :param limits: Resolved limits of the degree of freedom.
+        :param is_locked: Whether the degree of freedom has to come to rest and stay
+            there, None if it is never locked.
         :param epsilon: Tolerance below which a velocity bound violation is ignored.
         :return: Velocity and jerk bounds at each step of the prediction horizon.
         """
@@ -378,11 +382,45 @@ class DegreeOfFreedomLimitProfiler:
             needs_relaxed_jerk_limits=needs_relaxed_jerk_limits,
             jerk_limit=jerk_limit,
         )
+        if is_locked is not None:
+            stopping_profile = self._stopping_velocity_profile(
+                degree_of_freedom_symbols=degree_of_freedom_symbols,
+                jerk_limit=jerk_limit,
+            )
+            velocity_lower_bound = sm.if_else(
+                is_locked, sm.min(stopping_profile, 0), velocity_lower_bound
+            )
+            velocity_upper_bound = sm.if_else(
+                is_locked, sm.max(stopping_profile, 0), velocity_upper_bound
+            )
         return self._assemble_degree_of_freedom_limits(
             velocity_lower_bound=velocity_lower_bound,
             velocity_upper_bound=velocity_upper_bound,
             jerk_profile=jerk_profile,
         )
+
+    def _stopping_velocity_profile(
+        self,
+        *,
+        degree_of_freedom_symbols: DerivativeMap[FloatVariable],
+        jerk_limit: float,
+    ) -> sm.Vector:
+        """
+        :param degree_of_freedom_symbols: Symbolic current state of the degree of
+            freedom.
+        :param jerk_limit: Jerk limit the degree of freedom brakes with.
+        :return: Velocity at each step of the prediction horizon while the degree of
+            freedom comes to rest as soon as its jerk limit allows.
+        """
+        return SlowdownProfile.immediate(
+            current_velocity=degree_of_freedom_symbols.velocity,
+            current_acceleration=degree_of_freedom_symbols.acceleration,
+            target_velocity_profile=sm.Vector.zeros(size=self.prediction_horizon),
+            jerk_limit=Scalar(jerk_limit),
+            time_step=Scalar(self.time_step.total_seconds()),
+            prediction_horizon=self.prediction_horizon,
+            skip_first=sm.Scalar.const_false(),
+        ).velocity
 
     def _project_velocity_profiles(
         self,
@@ -548,12 +586,15 @@ class DegreeOfFreedomLimitProfiler:
         self,
         *,
         degree_of_freedom: DegreeOfFreedom,
+        is_locked: sm.Scalar | None = None,
     ) -> DegreeOfFreedomLimits[sm.Vector]:
         """
         Computes the horizon bounds for a single degree of freedom, filling in missing
         acceleration and jerk limits.
 
         :param degree_of_freedom: Degree of freedom whose horizon bounds are computed.
+        :param is_locked: Whether the degree of freedom has to come to rest and stay
+            there, None if it is never locked.
         :raises DegreeOfFreedomBrakingExceedsHorizonError: If the degree of freedom
             cannot brake from its velocity limit to rest within the prediction horizon.
         """
@@ -561,6 +602,7 @@ class DegreeOfFreedomLimitProfiler:
         return self.compute_horizon_bounds(
             degree_of_freedom_symbols=degree_of_freedom.variables,
             limits=self.resolve_limits(degree_of_freedom=degree_of_freedom),
+            is_locked=is_locked,
         )
 
     def _raise_if_braking_exceeds_horizon(
@@ -633,6 +675,11 @@ class DegreeOfFreedomDecisionVariables:
     Controller configuration providing horizon, derivatives, and weights.
     """
 
+    locks: list[DegreeOfFreedomLock] = field(default_factory=list)
+    """
+    Locks of the degrees of freedom, of which several may refer to the same one.
+    """
+
     profiler: DegreeOfFreedomLimitProfiler = field(init=False)
     """
     Profiler resolving the limits and horizon bounds of each degree of freedom.
@@ -693,7 +740,8 @@ class DegreeOfFreedomDecisionVariables:
         """
         horizon_bounds: dict[UUID, DegreeOfFreedomLimits[sm.Vector]] = {
             degree_of_freedom.id: self.profiler.compute(
-                degree_of_freedom=degree_of_freedom
+                degree_of_freedom=degree_of_freedom,
+                is_locked=self._is_locked(degree_of_freedom=degree_of_freedom),
             )
             for degree_of_freedom in self.degrees_of_freedom
         }
@@ -704,6 +752,21 @@ class DegreeOfFreedomDecisionVariables:
             lower_bounds.append(bounds.lower[slot.derivative][slot.step])
             upper_bounds.append(bounds.upper[slot.derivative][slot.step])
         return sm.Vector(lower_bounds), sm.Vector(upper_bounds)
+
+    def _is_locked(self, *, degree_of_freedom: DegreeOfFreedom) -> sm.Scalar | None:
+        """
+        :param degree_of_freedom: The degree of freedom to look up.
+        :return: Whether any lock of the degree of freedom is active, None if there is
+            no lock of it.
+        """
+        conditions = [
+            lock.is_active
+            for lock in self.locks
+            if lock.degree_of_freedom.id == degree_of_freedom.id
+        ]
+        if not conditions:
+            return None
+        return sm.logic_any(sm.Vector(conditions))
 
     def init_weights(self) -> tuple[sm.Vector, sm.Vector]:
         """

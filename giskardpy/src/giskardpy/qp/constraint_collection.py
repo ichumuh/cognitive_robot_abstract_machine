@@ -25,6 +25,7 @@ from giskardpy.qp.constraint import (
     GiskardInequalityConstraint,
     LargeNumber,
 )
+from giskardpy.qp.degree_of_freedom_lock import DegreeOfFreedomLock
 from giskardpy.qp.enforcement_strategy import (
     EnforcementStrategy,
     IntegralStrategy,
@@ -33,6 +34,9 @@ from giskardpy.qp.enforcement_strategy import (
 
 if TYPE_CHECKING:
     from giskardpy.motion_statechart.graph_node import MotionStatechartNode
+    from semantic_digital_twin.world_description.degree_of_freedom import (
+        DegreeOfFreedom,
+    )
 
 
 @dataclass(kw_only=True)
@@ -46,6 +50,13 @@ class ConstraintCollection:
     _constraints: list[GiskardConstraint] = field(default_factory=list, init=False)
     """
     The constraints collected so far, in insertion order.
+    """
+
+    degree_of_freedom_locks: list[DegreeOfFreedomLock] = field(
+        default_factory=list, init=False
+    )
+    """
+    The locks collected so far, of which several may refer to one degree of freedom.
     """
 
     def get_equality_constraint_blocks(
@@ -92,9 +103,10 @@ class ConstraintCollection:
 
     def merge(self, *, name_prefix: str, other: ConstraintCollection) -> None:
         """
-        Adds the constraints of another collection, prefixing their names to keep them
-        unique.
+        Adds the constraints and locks of another collection, prefixing the names of the
+        constraints to keep them unique.
         """
+        self.degree_of_freedom_locks.extend(other.degree_of_freedom_locks)
         for constraint in other._constraints:
             constraint.name = f"{name_prefix}/{constraint.name}"
         self._constraints.extend(other._constraints)
@@ -135,17 +147,41 @@ class ConstraintCollection:
 
     def link_to_motion_statechart_node(self, *, node: MotionStatechartNode) -> None:
         """
-        Scales every constraint weight so it is only active while the given node is
-        running.
+        Scales every constraint weight and restricts every lock, so they are only active
+        while the given node is running.
         """
+        is_running = sm.if_eq(
+            node.life_cycle_variable,
+            LifeCycleValue.RUNNING,
+            if_result=sm.Scalar(1),
+            else_result=sm.Scalar(0),
+        )
         for constraint in self._constraints:
-            is_running = sm.if_eq(
-                node.life_cycle_variable,
-                LifeCycleValue.RUNNING,
-                if_result=sm.Scalar(1),
-                else_result=sm.Scalar(0),
-            )
             constraint.quadratic_weight *= is_running
+        for lock in self.degree_of_freedom_locks:
+            lock.is_active = sm.logic_and(is_running, lock.is_active)
+
+    def add_degree_of_freedom_lock(
+        self,
+        *,
+        degree_of_freedom: DegreeOfFreedom,
+        is_active: sm.Scalar | None = None,
+    ) -> None:
+        """
+        Locks a degree of freedom.
+
+        Locking it while it moves brakes it within its jerk limit.
+
+        :param degree_of_freedom: The degree of freedom to lock.
+        :param is_active: When it is locked; whenever the node the collection belongs to
+            is running if not given.
+        """
+        self.degree_of_freedom_locks.append(
+            DegreeOfFreedomLock(
+                degree_of_freedom=degree_of_freedom,
+                is_active=sm.Scalar.const_true() if is_active is None else is_active,
+            )
+        )
 
     def add_equality_constraint(
         self,
