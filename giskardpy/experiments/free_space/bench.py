@@ -14,6 +14,8 @@ import run
 from run import *
 from geodesic_field import ObstacleBox
 from methods import METHODS
+import avoidance as avoidance_options
+from wiggle import arm_columns, wiggle_of
 logging.disable(logging.INFO)
 
 BOUNDS = {"island": (np.array([-1.2, -2.0, 0.2]), np.array([3.2, 2.0, 1.7]))}
@@ -130,7 +132,7 @@ def base_motion(poses, driving, tick_seconds=0.05):
     return result
 
 
-def execute_method(world, method, goal, *, lower, upper, hold=False, title=None, maximum_ticks=1200, before_tick=None):
+def execute_method(world, method, goal, *, lower, upper, hold=False, title=None, maximum_ticks=1200, before_tick=None, after_tick=None, avoidance=None):
     robot = world.get_semantic_annotations_by_type(AbstractRobot)[0]
     tip = world.get_kinematic_structure_entity_by_name(TIP)
     chain = KinematicChain(root=world.root, tip=tip)
@@ -148,7 +150,11 @@ def execute_method(world, method, goal, *, lower, upper, hold=False, title=None,
     chart = Statechart(context=executor.context)
     if hold:
         nodes = nodes + [CartesianOrientation(kinematic_chain=chain, goal_orientation=RotationMatrix(reference_frame=world.root))]
-    chart.add_nodes(nodes=nodes + [ExternalCollisionAvoidance(robot=robot), SelfCollisionAvoidance(robot=robot)])
+    avoidance_options.set_contacts(world, robot)
+    if avoidance_options.ARM_DAMPING:
+        nodes = nodes + [avoidance_options.ArmDamping(damping_weight=avoidance_options.ARM_DAMPING)]
+    chart.add_nodes(nodes=nodes + (avoidance_options.avoidance_nodes(robot, boxes) if avoidance is None
+                                   else [make(robot=robot) for make in avoidance]))
     executor.compile(statechart=chart)
     view = run.RvizView(world, goal, title) if run.SHOW and title else None
     if view:
@@ -167,6 +173,8 @@ def execute_method(world, method, goal, *, lower, upper, hold=False, title=None,
             tips.append(tip_of(world))
             base_poses.append(planar(base_of(world)))
             states.append(np.array(world.state.positions))
+            if after_tick:
+                after_tick(world, nodes[0], executor)
             if view:
                 task = nodes[0]
                 view.show_base(base_poses[-1], getattr(task, "stand", None), task.mode.value if hasattr(task, "mode") else None)
@@ -203,6 +211,8 @@ def execute_method(world, method, goal, *, lower, upper, hold=False, title=None,
         result["checked"] = nodes[0].chooser.checked
     if len(base_poses) > 1:
         result |= base_motion(base_poses, [m for m, _ in log] if log else None)
+    if states:
+        result |= wiggle_of(np.array(states)[:, arm_columns(world)[0]])
     if outcome != "reached":
         result |= why_stopped(world)
     return result
