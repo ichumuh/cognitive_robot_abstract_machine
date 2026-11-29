@@ -81,26 +81,30 @@ class ArmReach:
     """The shoulder, elbow, wrist and hand of every sample."""
     hold: bool
     grids: list[np.ndarray] = field(repr=False)
+    """Cells with a margin, to choose a pose by."""
+    loose_grids: list[np.ndarray] = field(repr=False)
+    """The same without the margin, to accept a pose the base ended up in."""
     tree: cKDTree = field(repr=False)
     """Over the hands of the samples, or over their wrists if the hand is held."""
     forearms: np.ndarray = field(repr=False)
 
     @classmethod
-    def of(cls, world, tip, hold=False, minimum_samples=3, margin_cells=1):
+    def of(cls, world, tip, hold=False, minimum_samples=3):
         if not SAMPLES.exists():
             np.savez_compressed(SAMPLES, points=sample_arm(world, tip))
         points = np.load(SAMPLES)["points"]
         forearms = points[:, 2] - points[:, 1]
         forearms /= np.linalg.norm(forearms, axis=1, keepdims=True)
         if hold:
-            grids = []
+            loose_grids = []
             for yaw in YAWS:
                 direction = cls.held_direction(yaw)
                 usable = cls.can_point(forearms, direction)
-                grids.append(grid_of(points[usable, 2] + TOOL_OFFSET * direction, minimum_samples, margin_cells))
+                loose_grids.append(grid_of(points[usable, 2] + TOOL_OFFSET * direction, minimum_samples, 0))
         else:
-            grids = [grid_of(points[:, 3], minimum_samples, margin_cells)] * YAW_BINS
-        return cls(points=points, hold=hold, grids=grids, tree=cKDTree(points[:, 2 if hold else 3]), forearms=forearms)
+            loose_grids = [grid_of(points[:, 3], minimum_samples, 0)] * YAW_BINS
+        grids = [binary_erosion(grid) for grid in loose_grids]
+        return cls(points=points, hold=hold, grids=grids, loose_grids=loose_grids, tree=cKDTree(points[:, 2 if hold else 3]), forearms=forearms)
 
     @staticmethod
     def held_direction(yaw):
@@ -112,8 +116,8 @@ class ArmReach:
         angles = np.arccos(np.clip(forearms @ direction, -1, 1))
         return (FLEX[0] < angles) & (angles < FLEX[1])
 
-    def cells(self, yaw):
-        return self.grids[int(np.round((yaw + np.pi) / (2 * np.pi / YAW_BINS))) % YAW_BINS]
+    def cells(self, yaw, loose=False):
+        return (self.loose_grids if loose else self.grids)[int(np.round((yaw + np.pi) / (2 * np.pi / YAW_BINS))) % YAW_BINS]
 
     def arm_fits(self, boxes, base_pose, goal, radius=0.06, minimum=3):
         """Whether some arms with the hand at the goal keep clear of the boxes with all their links."""

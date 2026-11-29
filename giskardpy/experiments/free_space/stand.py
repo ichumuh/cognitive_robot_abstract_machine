@@ -4,6 +4,7 @@ arm alone gets the hand to its goal, through free space it reaches from there.
 """
 from __future__ import annotations
 
+import itertools
 import os
 from dataclasses import dataclass, field
 from enum import Enum
@@ -35,6 +36,17 @@ FAILED_DISTANCE, FAILED_TURN = 0.3, 0.6
 
 
 # %% whether the arm gets there from a pose
+
+
+class Check(Enum):
+    """How much has to speak for a pose, from the most to the least."""
+
+    STRICT = "strict"
+    """The hand gets there with a margin, and the whole arm fits where it ends."""
+    HAND = "hand"
+    """The hand gets there with a margin."""
+    LOOSE = "loose"
+    """The hand gets there."""
 
 
 @numba.njit(cache=True)
@@ -152,15 +164,16 @@ class StandChooser:
     def _hand_cell(self, p):
         return np.clip(np.round((np.asarray(p) - self.hand.lower) / self.hand.spacing).astype(int), 0, np.array(self.hand.free.shape) - 1)
 
-    def works_from(self, x, y, yaw, hand_start):
+    def works_from(self, x, y, yaw, hand_start, check=Check.STRICT):
         """Whether the hand gets to the goal from there, and the whole arm fits where it ends."""
-        return self._hand_gets_there(x, y, yaw, hand_start) and (
-            not self.checks_arm or self.reach.arm_fits(self.hand.boxes, (x, y, yaw), self.hand.goal))
+        return self._hand_gets_there(x, y, yaw, hand_start, check is Check.LOOSE) and (
+            not self.checks_arm or check is not Check.STRICT
+            or self.reach.arm_fits(self.hand.boxes, (x, y, yaw), self.hand.goal))
 
-    def _hand_gets_there(self, x, y, yaw, hand_start):
+    def _hand_gets_there(self, x, y, yaw, hand_start, loose):
         self.stamp += 1
         self.checked += 1
-        return bool(connects(self.hand.free, np.asarray(self.hand.lower, float), self.hand.spacing, self.reach.cells(yaw),
+        return bool(connects(self.hand.free, np.asarray(self.hand.lower, float), self.hand.spacing, self.reach.cells(yaw, loose),
                              arm_reach.LOWER, arm_reach.SPACING, x, y, yaw, self.goal, self._hand_cell(hand_start),
                              self.visited, self.stamp, self.stack))
 
@@ -168,7 +181,7 @@ class StandChooser:
         c, s = np.cos(yaw), np.sin(yaw)
         return np.array([x + c * CARRY[0] - s * CARRY[1], y + s * CARRY[0] + c * CARRY[1], CARRY[2]])
 
-    def choose(self, base_pose, failed=(), scale=1.0):
+    def choose(self, base_pose, failed=(), scale=1.0, check=Check.STRICT):
         """:return: x, y and yaw of the pose to drive to, None if there is none."""
         cost, _ = self.base_map.cost_to(base_pose)
         candidates = np.argwhere(np.isfinite(cost) & (self.base_map.clearance > BODY_RADIUS + STAND_MARGIN))
@@ -191,7 +204,7 @@ class StandChooser:
             cell = self._hand_cell(carry)
             if not self.hand.free[tuple(cell)] or np.abs(self.hand.lower + self.hand.spacing * cell - carry).max() > 0.1:
                 continue
-            if self.works_from(x, y, yaw, carry):
+            if self.works_from(x, y, yaw, carry, check):
                 return np.array([x, y, yaw])
         return None
 
@@ -219,7 +232,7 @@ class ReachableField(FastGeodesicField):
         c, s = np.cos(yaw), np.sin(yaw)
         dx, dy = points[..., 0] - x, points[..., 1] - y
         local = np.stack([c * dx + s * dy, -s * dx + c * dy, points[..., 2]], -1)
-        cells = self.reach.cells(yaw)
+        cells = self.reach.cells(yaw, loose=True)
         index = np.round((local - arm_reach.LOWER) / arm_reach.SPACING).astype(int)
         inside = ((index >= 0) & (index < cells.shape)).all(-1)
         index = np.where(inside[..., None], index, 0)
@@ -324,9 +337,11 @@ class StandAndReach(FreeSpaceCartesianPosition):
         stand = None
         if len(self.failed) < self.maximum_attempts:
             # closer to the poses that did not work only if there is nothing further away
-            for scale in (1.0, 0.5):
-                stand = self.chooser.choose(self._base_pose(), self.failed, scale)
+            # and with a looser check only if there is nothing better anywhere
+            for check, scale in itertools.product(Check, (1.0, 0.5) if self.failed else (1.0,)):
+                stand = self.chooser.choose(self._base_pose(), self.failed, scale, check)
                 if stand is not None:
+                    self.events.append(("chosen", check.value, scale))
                     break
         if stand is None:
             self.events.append(("no stand",))
@@ -396,7 +411,7 @@ class StandAndReach(FreeSpaceCartesianPosition):
         if arrived or self._has_stalled(remaining + TURN_COST * turn, 0.02, self.drive_patience_ticks):
             # obstacles may keep the base from getting all the way, which is no problem
             # if the arm gets there from where the base is
-            if not self.chooser.works_from(*pose, hand):
+            if not self.chooser.works_from(*pose, hand, Check.LOOSE):
                 self.failed.append(self.stand)
                 self._find_stand()
                 return hand
