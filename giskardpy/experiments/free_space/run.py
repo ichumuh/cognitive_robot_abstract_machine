@@ -35,6 +35,8 @@ from semantic_digital_twin.datastructures.joint_state import JointState
 from semantic_digital_twin.world_description.connections import FixedConnection
 
 HARD, SOFT = 0.16, 0.26
+HOLD = False
+"""Whether the hand keeps pointing forward."""
 LOWER, UPPER = np.array([0.0, -1.1, 0.2]), np.array([1.1, 0.6, 1.6])
 
 SCENES = {

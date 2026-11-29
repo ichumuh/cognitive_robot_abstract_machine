@@ -136,7 +136,7 @@ def execute_method(world, method, goal, *, lower, upper, hold=False, title=None,
     chain = KinematicChain(root=world.root, tip=tip)
     start = tip_of(world)
     boxes = boxes_of_world(world, robot_bodies_of(world))
-    run.LOWER, run.UPPER = lower, upper
+    run.LOWER, run.UPPER, run.HOLD = lower, upper, hold
     t = time.perf_counter()
     made = METHODS[method](world=world, chain=chain, robot=robot, start=start, goal=np.asarray(goal, float),
                            boxes=boxes, lower=lower, upper=upper, spacing=SPACING)

@@ -12,6 +12,7 @@ import numba
 import numpy as np
 
 import arm_reach
+import run
 from arm_reach import ArmReach
 from fast_field import FastGeodesicField
 from free_space_task import FreeSpaceCartesianPosition
@@ -23,7 +24,7 @@ from whole_body import BODY_HEIGHT, CARRY, PathGuide
 
 SPACING = 0.05
 BODY_RADIUS = 0.40
-YAWS = np.linspace(-np.pi, np.pi, 16, endpoint=False)
+YAWS = arm_reach.YAWS
 TURN_COST = float(os.environ.get("STAND_TURN", 0.3))
 """Metres of driving a radian of turning counts as."""
 
@@ -138,6 +139,7 @@ class StandChooser:
     hand: FastGeodesicField
     base_map: BaseMap
     reach: ArmReach
+    checks_arm: bool = True
     checked: int = field(default=0, init=False)
 
     def __post_init__(self):
@@ -151,9 +153,14 @@ class StandChooser:
         return np.clip(np.round((np.asarray(p) - self.hand.lower) / self.hand.spacing).astype(int), 0, np.array(self.hand.free.shape) - 1)
 
     def works_from(self, x, y, yaw, hand_start):
+        """Whether the hand gets to the goal from there, and the whole arm fits where it ends."""
+        return self._hand_gets_there(x, y, yaw, hand_start) and (
+            not self.checks_arm or self.reach.arm_fits(self.hand.boxes, (x, y, yaw), self.hand.goal))
+
+    def _hand_gets_there(self, x, y, yaw, hand_start):
         self.stamp += 1
         self.checked += 1
-        return bool(connects(self.hand.free, np.asarray(self.hand.lower, float), self.hand.spacing, self.reach.cells,
+        return bool(connects(self.hand.free, np.asarray(self.hand.lower, float), self.hand.spacing, self.reach.cells(yaw),
                              arm_reach.LOWER, arm_reach.SPACING, x, y, yaw, self.goal, self._hand_cell(hand_start),
                              self.visited, self.stamp, self.stack))
 
@@ -212,10 +219,11 @@ class ReachableField(FastGeodesicField):
         c, s = np.cos(yaw), np.sin(yaw)
         dx, dy = points[..., 0] - x, points[..., 1] - y
         local = np.stack([c * dx + s * dy, -s * dx + c * dy, points[..., 2]], -1)
+        cells = self.reach.cells(yaw)
         index = np.round((local - arm_reach.LOWER) / arm_reach.SPACING).astype(int)
-        inside = ((index >= 0) & (index < self.reach.cells.shape)).all(-1)
+        inside = ((index >= 0) & (index < cells.shape)).all(-1)
         index = np.where(inside[..., None], index, 0)
-        return inside & self.reach.cells[tuple(np.moveaxis(index, -1, 0))]
+        return inside & cells[tuple(np.moveaxis(index, -1, 0))]
 
     def straight_line_is_free(self, x):
         n = max(2, int(np.linalg.norm(self.goal - x) / (self.spacing / 2)) + 1)
@@ -406,10 +414,19 @@ class StandAndReach(FreeSpaceCartesianPosition):
         return self.chooser.carry_position(*pose)
 
 
+REACH = {}
+"""The reach of the arm, with the hand free and held. It only depends on the robot."""
+
+
+def reach_of(world, tip, hold):
+    if hold not in REACH:
+        REACH[hold] = ArmReach.of(world, tip, hold=hold)
+    return REACH[hold]
+
+
 def stand_and_reach(*, world, chain, goal, boxes, lower, upper, make_guide=lambda hand_field: hand_field, **_):
     common = dict(boxes=boxes, lower=lower, upper=upper, spacing=SPACING, hard_clearance=HARD, soft_clearance=SOFT)
-    reach = ArmReach.of(world, chain.tip, margin_cells=int(os.environ.get('STAND_MARGIN_CELLS', 1)),
-                        minimum_samples=int(os.environ.get('STAND_SAMPLES', 3)))
+    reach = reach_of(world, chain.tip, run.HOLD)
     hand = FastGeodesicField(goal=goal, **common)
     margin = np.array([0.5, 0.0])
     base_map = BaseMap(boxes=boxes, lower=np.asarray(lower[:2]) - margin, upper=upper)
@@ -420,7 +437,8 @@ def stand_and_reach(*, world, chain, goal, boxes, lower, upper, make_guide=lambd
         return ReachableField(goal=goal_point, base_pose=base_pose, reach=reach, **common)
 
     task = StandAndReach(kinematic_chain=chain, goal_point=point(world, goal), geodesic_field=hand,
-                         chooser=StandChooser(hand=hand, base_map=base_map, reach=reach), make_field=make_field, make_guide=make_guide)
+                         chooser=StandChooser(hand=hand, base_map=base_map, reach=reach,
+                                              checks_arm=os.environ.get('STAND_ARM', '1') == '1'), make_field=make_field, make_guide=make_guide)
 
     def target(x):
         return task.last_target
