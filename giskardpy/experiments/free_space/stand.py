@@ -19,7 +19,7 @@ from geodesic_field import fast_sweep, upwind_gradient
 from krrood.symbolic_math.symbolic_math import FloatVariable
 from krrood_spatial_math.spatial_types import Point3, Vector3
 from run import HARD, SOFT, base_of, point, tip_of
-from whole_body import BODY_HEIGHT, CARRY
+from whole_body import BODY_HEIGHT, CARRY, PathGuide
 
 SPACING = 0.05
 BODY_RADIUS = 0.40
@@ -161,7 +161,7 @@ class StandChooser:
         c, s = np.cos(yaw), np.sin(yaw)
         return np.array([x + c * CARRY[0] - s * CARRY[1], y + s * CARRY[0] + c * CARRY[1], CARRY[2]])
 
-    def choose(self, base_pose, failed=()):
+    def choose(self, base_pose, failed=(), scale=1.0):
         """:return: x, y and yaw of the pose to drive to, None if there is none."""
         cost, _ = self.base_map.cost_to(base_pose)
         candidates = np.argwhere(np.isfinite(cost) & (self.base_map.clearance > BODY_RADIUS + STAND_MARGIN))
@@ -178,7 +178,7 @@ class StandChooser:
         for index in np.argsort(total, axis=None):
             n, m = np.unravel_index(index, total.shape)
             (x, y), yaw = positions[n], YAWS[m]
-            if any(np.hypot(x - f[0], y - f[1]) < FAILED_DISTANCE and abs((yaw - f[2] + np.pi) % (2 * np.pi) - np.pi) < FAILED_TURN for f in failed):
+            if any(np.hypot(x - f[0], y - f[1]) < scale * FAILED_DISTANCE and abs((yaw - f[2] + np.pi) % (2 * np.pi) - np.pi) < scale * FAILED_TURN for f in failed):
                 continue
             carry = self.carry_position(x, y, yaw)
             cell = self._hand_cell(carry)
@@ -203,6 +203,9 @@ class ReachableField(FastGeodesicField):
         self.in_reach = self._within_reach(points)
         self.free = self.free & self.in_reach
         super()._solve(points)
+        if not self.reachable.any():
+            # its costs would be infinite, and so would the target of the hand
+            raise ValueError("the goal is out of reach")
 
     def _within_reach(self, points):
         x, y, yaw = self.base_pose
@@ -238,6 +241,8 @@ class StandAndReach(FreeSpaceCartesianPosition):
     chooser: StandChooser
     make_field: object
     """Makes the field of the hand to a goal, for a pose of the base."""
+    make_guide: object = staticmethod(lambda hand_field: hand_field)
+    """Turns the field of the hand into what it follows."""
     patience_ticks: int = 60
     """Reaching from a pose is given up after this many ticks without getting closer."""
     drive_patience_ticks: int = 20
@@ -251,6 +256,8 @@ class StandAndReach(FreeSpaceCartesianPosition):
     best: float = field(default=np.inf, init=False)
     ticks_without_progress: int = field(default=0, init=False)
     started: bool = field(default=False, init=False)
+    gave_up: bool = field(default=False, init=False)
+    """Whether there is no pose left to try, so the arm gets as close as it can."""
     last_target: np.ndarray | None = field(default=None, init=False)
 
     def set_up(self):
@@ -297,22 +304,26 @@ class StandAndReach(FreeSpaceCartesianPosition):
     def _start_reaching(self):
         pose = self._base_pose()
         try:
-            self.geodesic_field = self.make_field(self.chooser.hand.goal, pose)
+            hand_field = self.make_field(self.chooser.hand.goal, pose)
         except ValueError:
-            # the goal cell itself is out of reach, so reach is left to the joint limits
-            self.geodesic_field = self.chooser.hand
+            # out of reach from here, so the arm gets as close as it can
+            hand_field = self.chooser.hand
+        self.geodesic_field = self.make_guide(hand_field)
         self._enter(Mode.ARM)
 
     def _find_stand(self):
         """Drives to the next pose that should work, or keeps reaching if there is none."""
+        stand = None
         if len(self.failed) < self.maximum_attempts:
-            stand = self.chooser.choose(self._base_pose(), self.failed)
-        else:
-            stand = None
+            # closer to the poses that did not work only if there is nothing further away
+            for scale in (1.0, 0.5):
+                stand = self.chooser.choose(self._base_pose(), self.failed, scale)
+                if stand is not None:
+                    break
         if stand is None:
             self.events.append(("no stand",))
+            self.gave_up = True
             self._start_reaching()
-            self.ticks_without_progress = -10 ** 9
             return
         self.stand = stand
         self.cost_to_stand, self.drive_gradient = self.chooser.base_map.cost_to(stand)
@@ -355,7 +366,7 @@ class StandAndReach(FreeSpaceCartesianPosition):
 
     def _arm(self, hand, pose):
         direction, cost = self.geodesic_field.lookup(hand)
-        if cost > 0.01 and self._has_stalled(cost, 0.01):
+        if not self.gave_up and cost > 0.01 and self._has_stalled(cost, 0.01):
             self.failed.append(pose)
             self._find_stand()
             return hand
@@ -377,7 +388,7 @@ class StandAndReach(FreeSpaceCartesianPosition):
         if arrived or self._has_stalled(remaining + TURN_COST * turn, 0.02, self.drive_patience_ticks):
             # obstacles may keep the base from getting all the way, which is no problem
             # if the arm gets there from where the base is
-            if not arrived and not self.chooser.works_from(*pose, hand):
+            if not self.chooser.works_from(*pose, hand):
                 self.failed.append(self.stand)
                 self._find_stand()
                 return hand
@@ -395,7 +406,7 @@ class StandAndReach(FreeSpaceCartesianPosition):
         return self.chooser.carry_position(*pose)
 
 
-def stand_and_reach(*, world, chain, goal, boxes, lower, upper, **_):
+def stand_and_reach(*, world, chain, goal, boxes, lower, upper, make_guide=lambda hand_field: hand_field, **_):
     common = dict(boxes=boxes, lower=lower, upper=upper, spacing=SPACING, hard_clearance=HARD, soft_clearance=SOFT)
     reach = ArmReach.of(world, chain.tip, margin_cells=int(os.environ.get('STAND_MARGIN_CELLS', 1)),
                         minimum_samples=int(os.environ.get('STAND_SAMPLES', 3)))
@@ -409,8 +420,21 @@ def stand_and_reach(*, world, chain, goal, boxes, lower, upper, **_):
         return ReachableField(goal=goal_point, base_pose=base_pose, reach=reach, **common)
 
     task = StandAndReach(kinematic_chain=chain, goal_point=point(world, goal), geodesic_field=hand,
-                         chooser=StandChooser(hand=hand, base_map=base_map, reach=reach), make_field=make_field)
+                         chooser=StandChooser(hand=hand, base_map=base_map, reach=reach), make_field=make_field, make_guide=make_guide)
 
     def target(x):
         return task.last_target
     return [task], None, target
+
+
+def stand_trace(**arguments):
+    """The same base, but the hand follows a path traced through its field each time it starts to reach."""
+    goal = arguments["goal"]
+    return stand_and_reach(**arguments, make_guide=lambda hand_field: PathGuide(hand_field.trace, goal))
+
+
+def stand_gcs(*, world, goal, **arguments):
+    """The same base, but the hand follows a shortened path of the graph of convex sets."""
+    from methods_extra import short_gcs_path
+    return stand_and_reach(world=world, goal=goal, **arguments, make_guide=lambda hand_field: PathGuide(
+        lambda x: short_gcs_path(world, x, goal), goal))

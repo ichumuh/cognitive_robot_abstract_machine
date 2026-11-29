@@ -168,6 +168,8 @@ def execute_method(world, method, goal, *, lower, upper, hold=False, title=None,
             base_poses.append(planar(base_of(world)))
             states.append(np.array(world.state.positions))
             if view:
+                task = nodes[0]
+                view.show_base(base_poses[-1], getattr(task, "stand", None), task.mode.value if hasattr(task, "mode") else None)
                 view.tick(tips[-1], target_of(tips[-1]) if target_of else None)
             for c in world.collision_manager.compute_collisions().contacts:
                 if (c.body_a in bodies) != (c.body_b in bodies):

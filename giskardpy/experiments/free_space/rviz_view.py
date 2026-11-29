@@ -27,6 +27,8 @@ class RvizView:
             rclpy.init()
         self.world, self.goal, self.title = world, goal, title
         self.path, self.trail = None, []
+        self.stand, self.mode = None, None
+        self.base_trail = []
         self.node = rclpy.create_node("free_space_view")
         self._clear_world_markers()
         self.world_view = VizMarkerPublisher(_world=world, node=self.node)
@@ -72,6 +74,14 @@ class RvizView:
         else:
             self.next_tick = time.perf_counter()
 
+    def show_base(self, base, stand=None, mode=None):
+        """
+        Sets what the next tick shows of the base: its trail, the pose x, y and yaw it
+        was told to drive to, and what the robot is doing.
+        """
+        self.base_trail.append(np.array([base[0], base[1], 0.02]))
+        self.stand, self.mode = stand, mode
+
     def show(self, tip, target=None):
         self.trail.append(np.array(tip))
         # the first marker removes the previous ones, so each message is complete
@@ -96,9 +106,22 @@ class RvizView:
                 end = tip + offset / distance * min(distance, 0.15)
                 arrow.points = [self._point(tip), self._point(end)]
                 markers.append(arrow)
+        if len(self.base_trail) > 1:
+            base_trail = self._marker(6, Marker.LINE_STRIP, (0.2, 0.8, 1.0), (0.02, 0.0, 0.0))
+            base_trail.points = [self._point(p) for p in self.base_trail]
+            markers.append(base_trail)
+        if self.stand is not None:
+            x, y, yaw = self.stand
+            disc = self._marker(7, Marker.CYLINDER, (1.0, 0.9, 0.1), (0.8, 0.8, 0.01))
+            disc.pose.position = self._point((x, y, 0.005))
+            disc.color.a = 0.35
+            heading = self._marker(8, Marker.ARROW, (1.0, 0.9, 0.1), (0.04, 0.08, 0.08))
+            heading.points = [self._point((x, y, 0.03)),
+                              self._point((x + 0.4 * np.cos(yaw), y + 0.4 * np.sin(yaw), 0.03))]
+            markers += [disc, heading]
         text = self._marker(5, Marker.TEXT_VIEW_FACING, (1.0, 1.0, 1.0), (0.0, 0.0, 0.08))
         text.pose.position = Point(x=0.6, y=0.0, z=1.9)
-        text.text = self.title
+        text.text = self.title if self.mode is None else f"{self.title}\n{self.mode}"
         markers.append(text)
         self.guidance.publish(MarkerArray(markers=markers))
 
