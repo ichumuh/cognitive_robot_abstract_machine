@@ -422,10 +422,12 @@ class CartesianPositionTrajectory(
             argument_index=1,
         )
 
-    def _update_trajectory_index(self, *, goal_reference_frame_P_tip_np: np.ndarray):
+    def _update_trajectory_index(
+        self, *, goal_reference_frame_P_tip_np: np.ndarray
+    ) -> None:
         """
         Search for the closest point in the trajectory to the current position, without
-        going backwards.
+        going backwards, and take the last of several consecutive points that coincide.
 
         :param goal_reference_frame_P_tip_np: the current position in the goal reference
             frame as a 3d numpy array.
@@ -440,6 +442,22 @@ class CartesianPositionTrajectory(
             remaining_points - goal_reference_frame_P_tip_np, axis=1
         )
         self.current_index += int(np.argmin(distances))
+        self._skip_coincident_points()
+
+    def _skip_coincident_points(self, *, tolerance: float = 1e-6) -> None:
+        """
+        Advance to the last of the consecutive points that coincide with the current
+        one, so that the point after it, if there is one, gives a direction to move in.
+
+        :param tolerance: Distance in meters up to which points coincide.
+        """
+        remaining_points = self._goal_points_np[self.current_index :]
+        distances = np.linalg.norm(remaining_points - remaining_points[0], axis=1)
+        distinct_offsets = np.flatnonzero(distances > tolerance)
+        if len(distinct_offsets) == 0:
+            self.current_index = len(self._goal_points_np) - 1
+            return
+        self.current_index += int(distinct_offsets[0]) - 1
 
     def _compute_target_point(
         self, *, goal_reference_frame_P_tip_np: np.ndarray
@@ -462,10 +480,6 @@ class CartesianPositionTrajectory(
         # Tangent vector
         tangent = p_next - p_current
         tangent_norm = np.linalg.norm(tangent)
-
-        if tangent_norm <= 1e-6:
-            # /0 safeguard
-            return p_current
         unit_tangent = tangent / tangent_norm
 
         # Project current position onto the segment (p_current, p_next)

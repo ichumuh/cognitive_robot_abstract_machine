@@ -686,6 +686,53 @@ class TestCartesianPositionTrajectory:
 
         assert type(cartesian_trajectory.current_index) is int
 
+    @pytest.mark.parametrize("maximum_skip_ahead", [None, 2])
+    @pytest.mark.parametrize("repetition_offset", [0.0, 1e-9])
+    @pytest.mark.parametrize("repetition_count", [1, 2])
+    @pytest.mark.parametrize("repeated_index", [0, 10, 20])
+    def test_trajectory_passes_coincident_points(
+        self,
+        *,
+        cylinder_bot_world: World,
+        repeated_index: int,
+        repetition_count: int,
+        repetition_offset: float,
+        maximum_skip_ahead: int | None,
+    ):
+        """
+        Consecutive points at the same position, or too close to tell a direction from,
+        do not keep the tip from reaching the last point.
+        """
+        root = cylinder_bot_world.root
+        tip = cylinder_bot_world.get_kinematic_structure_entity_by_name("bot")
+        y_positions = list(np.linspace(0, 0.2, 21))
+        y_positions[repeated_index:repeated_index] = [
+            y_positions[repeated_index] - repetition_offset
+        ] * repetition_count
+        points = [Point3(0, y, 0, reference_frame=root) for y in y_positions]
+
+        executor = StatechartExecutor(
+            context=StatechartContext(world=cylinder_bot_world),
+            extensions=[MotionControl()],
+        )
+        motion_statechart = Statechart(context=executor.context)
+        cartesian_trajectory = CartesianPositionTrajectory(
+            kinematic_chain=KinematicChain(root=root, tip=tip),
+            goal_points=points,
+            maximum_skip_ahead=maximum_skip_ahead,
+        )
+        motion_statechart.add_node(node=cartesian_trajectory)
+        motion_statechart.add_node(node=EndMotion.when_true(node=cartesian_trajectory))
+
+        executor.compile(statechart=motion_statechart)
+        executor.tick_until_end()
+
+        assert np.allclose(
+            cylinder_bot_world.compute_forward_kinematics_np(root, tip)[:3, 3],
+            points[-1].to_np()[:3],
+            atol=cartesian_trajectory.threshold,
+        )
+
     def test_cartesian_position_trajectory_spiral_pr2(
         self, *, pr2_world_state_reset: World, better_pr2_pose
     ):
