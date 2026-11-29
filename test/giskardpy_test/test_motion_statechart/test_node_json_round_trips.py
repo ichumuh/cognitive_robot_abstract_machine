@@ -106,6 +106,7 @@ from giskardpy.motion_statechart.tasks.feature_functions import (
 )
 from giskardpy.motion_statechart.tasks.grasp_bar import GraspBar
 from giskardpy.motion_statechart.tasks.joint_tasks import (
+    ConnectionLock,
     JointPositionList,
     JointVelocityLimit,
 )
@@ -766,6 +767,11 @@ def _joint_and_base_cases() -> list[NodeRoundTripCase]:
         NodeRoundTripCase(
             JointPositionList,
             lambda world: [_joint_goal(world)],
+            WorldFixture.PR2_WORLD,
+        ),
+        NodeRoundTripCase(
+            ConnectionLock,
+            lambda world: [ConnectionLock(connections=[_connection(world)])],
             WorldFixture.PR2_WORLD,
         ),
         NodeRoundTripCase(

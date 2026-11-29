@@ -1,6 +1,6 @@
 """
-Tasks that act on joints directly: moving them to goal positions and limiting their
-velocity.
+Nodes that act on joints directly: moving them to goal positions, limiting their
+velocity and locking them.
 """
 
 from __future__ import annotations
@@ -8,9 +8,14 @@ from __future__ import annotations
 from dataclasses import dataclass
 
 import krrood.symbolic_math.symbolic_math as sm
+from cramph.node import EndedByOwner
 from giskardpy.motion_statechart.weights import DefaultWeights, VelocityScale
 from giskardpy.motion_statechart.exceptions import EmptyGoalStateError
-from giskardpy.motion_statechart.graph_node import MotionNodeArtifacts, Task
+from giskardpy.motion_statechart.graph_node import (
+    MotionNodeArtifacts,
+    MotionStatechartNode,
+    Task,
+)
 from giskardpy.motion_statechart.graph_node import ConvergingTask
 from giskardpy.motion_statechart.mixins import (
     HasCruiseVelocityParameter,
@@ -19,6 +24,7 @@ from giskardpy.motion_statechart.mixins import (
 )
 from semantic_digital_twin.datastructures.joint_state import JointState
 from semantic_digital_twin.world_description.connections import (
+    ActiveConnection,
     ScrewAxisConnection,
     ActiveConnection1DOF,
 )
@@ -135,5 +141,42 @@ class JointVelocityLimit(Task, HasMaxJointVelocityParameter):
             velocities.append(connection.dof.variables.velocity)
         artifacts.observation = sm.logic_all(
             sm.abs(sm.Vector(velocities)) <= self.max_joint_velocity
+        )
+        return artifacts
+
+
+@dataclass(eq=False, repr=False, kw_only=True)
+class ConnectionLock(EndedByOwner, MotionStatechartNode):
+    """
+    Keeps connections at rest while it is running, whatever the tasks ask for.
+
+    A connection that moves when this node starts is braked within its jerk limit.
+    """
+
+    connections: list[ActiveConnection]
+    """
+    The connections that are locked, such as a joint or the drive of a robot.
+    """
+
+    speed_at_rest: float = 1e-3
+    """
+    The fastest a locked degree of freedom may move to count as at rest.
+    """
+
+    def build_artifacts(self) -> MotionNodeArtifacts:
+        """
+        :return: Artifacts locking every active degree of freedom of
+            :attr:`connections`, and observing whether all of them are at rest.
+        """
+        artifacts = MotionNodeArtifacts()
+        velocities = []
+        for connection in self.connections:
+            for degree_of_freedom in connection.active_dofs:
+                artifacts.constraints.add_degree_of_freedom_lock(
+                    degree_of_freedom=degree_of_freedom
+                )
+                velocities.append(degree_of_freedom.variables.velocity)
+        artifacts.observation = sm.logic_all(
+            sm.abs(sm.Vector(velocities)) <= self.speed_at_rest
         )
         return artifacts
