@@ -6,7 +6,10 @@ Usage: pose_data.py <family> <first> <count> <poses per scene> <output.jsonl> [h
 Every pose passes the loose check, the rest is the arm's job with a locked base.
 """
 from __future__ import annotations
+import os
 import sys
+# the base has to stay where it is put
+os.environ["STAND_UNLOCK"] = "never"
 arguments = sys.argv[1:]
 import bench
 from bench import *

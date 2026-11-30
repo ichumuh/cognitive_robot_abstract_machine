@@ -23,8 +23,8 @@ from wiggle import arm_columns
 
 CONTACTS = int(os.environ.get("AVOID_CONTACTS", 0))
 FIELD_SMOOTHING = float(os.environ.get("FIELD_SMOOTHING", 0))
-ARM_DAMPING = float(os.environ.get("ARM_DAMPING", 0))
-SPHERES = os.environ.get("SPHERES", "0") == "1"
+ARM_DAMPING = float(os.environ.get("ARM_DAMPING", 0.1))
+SPHERES = os.environ.get("SPHERES", "1") == "1"
 
 
 def arm_bodies(world, robot):

@@ -33,7 +33,7 @@ TURN_COST = float(os.environ.get("STAND_TURN", 0.3))
 
 USE_ROOM = os.environ.get("STAND_ROOM", "1") == "1"
 """Whether poses are judged by the room the whole arm has on its way."""
-ROOM_WANTED = float(os.environ.get("STAND_ROOM_WANTED", 0.08))
+ROOM_WANTED = float(os.environ.get("STAND_ROOM_WANTED", 0.12))
 """More room than this, in metres, is not worth driving for."""
 ROOM_COST = float(os.environ.get("STAND_ROOM_COST", 20.0))
 """Metres of driving a missing metre of room counts as."""
@@ -41,7 +41,7 @@ DRIVE_COST = 0.3
 """Metres that driving at all counts as, so that the base does not move for little."""
 MAXIMUM_ROOMS = 150
 """For how many poses the room is computed at most, which takes about 50 ms each."""
-UNLOCK = os.environ.get("STAND_UNLOCK", "never")
+UNLOCK = os.environ.get("STAND_UNLOCK", "stuck")
 """When the base is free while reaching: never, stuck, past (the obstacles), both."""
 STUCK_TICKS = 15
 
