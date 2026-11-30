@@ -13,6 +13,7 @@ import bench, avoidance
 from bench import *
 from wiggle import arm_columns, wiggle_of
 from wiggle_trace import trace
+from bullet_sphere_detector import SphereChecks, mesh_contacts, unchecked_arm_matrix
 from giskardpy.motion_statechart.tasks.joint_tasks import ConnectionLock
 
 SCENES = [("window", n) for n in range(8)] + [("window", 503)] + [("clutter", n) for n in range(8)]
@@ -29,6 +30,8 @@ OPTIONS = {
     "bullet_4_damping_0.3": dict(contacts=4, damping=0.3),
     "bullet_4_damping_1": dict(contacts=4, damping=1.0),
     "bullet_4_damping_3": dict(contacts=4, damping=3.0),
+    "bullet_spheres_16": dict(bullet_spheres=16),
+    **{f"bullet_spheres_{n}_damping_0.1": dict(bullet_spheres=n, damping=0.1) for n in (1, 4, 8, 16, 32)},
 }
 
 
@@ -47,10 +50,12 @@ def snapshots():
     pickle.dump(result, open(file, "wb"))
 
 
-def settle(world, target, contacts=0, damping=0.0, nothing=False, spheres=False, ticks=300, **arguments):
+def settle(world, target, contacts=0, damping=0.0, nothing=False, spheres=False, bullet_spheres=0, ticks=300, **arguments):
     robot = world.get_semantic_annotations_by_type(AbstractRobot)[0]
     chain = KinematicChain(root=world.root, tip=world.get_kinematic_structure_entity_by_name(TIP))
     avoidance.set_contacts(world, robot, contacts)
+    if bullet_spheres:
+        SphereChecks(world, robot, bullet_spheres)
     nodes = [CartesianPosition(kinematic_chain=chain, goal_point=point(world, target)),
              ConnectionLock(connections=[world.get_body_by_name("base_footprint").parent_connection])]
     if damping:
@@ -61,21 +66,25 @@ def settle(world, target, contacts=0, damping=0.0, nothing=False, spheres=False,
     chart = Statechart(context=executor.context)
     chart.add_nodes(nodes=nodes)
     executor.compile(statechart=chart)
-    states, clearance, times = [], np.inf, []
+    states, clearance, unchecked_clearance, times = [], np.inf, np.inf, []
     bodies = robot_bodies_of(world)
+    detector, unchecked = world.collision_manager.collision_detector, unchecked_arm_matrix(world, robot)
     try:
         for tick in range(ticks):
             t = time.perf_counter()
             executor.tick()
             times.append(time.perf_counter() - t)
             states.append(np.array(world.state.positions))
-            clearance = min([clearance] + [float(c.distance) for c in world.collision_manager.compute_collisions().contacts
+            # by the meshes, whatever the avoidance uses
+            clearance = min([clearance] + [float(c.distance) for c in mesh_contacts(world)
                                            if (c.body_a in bodies) != (c.body_b in bodies)])
+            unchecked_clearance = min([unchecked_clearance] + [
+                float(c.distance) for c in type(detector).check_collisions(detector, unchecked).contacts])
     finally:
         executor.finish_run()
     late = np.array(states)[ticks // 3:][:, arm_columns(world)[0]]
     return dict(wiggle_of(late), moved=float(np.abs(np.diff(late, axis=0)).sum() / (len(late) * 0.05)),
-                clearance=100 * clearance, error=100 * float(np.linalg.norm(tip_of(world) - target)), tick_ms=1e3 * float(np.median(times)))
+                clearance=100 * clearance, whole_arm=100 * min(clearance, unchecked_clearance), error=100 * float(np.linalg.norm(tip_of(world) - target)), tick_ms=1e3 * float(np.median(times)))
 
 
 if __name__ == "__main__":
@@ -99,8 +108,8 @@ if __name__ == "__main__":
                 continue
             table.setdefault(option, []).append(row)
             print(shot["family"], shot["seed"], f"{option:22}", {k: round(v, 3) for k, v in row.items()}, flush=True)
-    print(f"\n{'option':22} runs  median/mean moved rad/s | still moving (>0.05) | reversals/s | min clearance | error cm | tick ms")
+    print(f"\n{'option':22} runs  median/mean moved rad/s | still moving (>0.05) | reversals/s | min clearance: checked links, with the rest of the arm | error cm | tick ms")
     for option, rows in table.items():
         c = lambda k: np.array([r[k] for r in rows])
         print(f"{option:22} {len(rows):4}  {np.median(c('moved')):.3f} / {c('moved').mean():.3f} | {(c('moved') > 0.05).sum():2} | {c('reversals_per_s').mean():.2f} | "
-              f"{c('clearance').min():.1f} | {np.median(c('error')):.1f} | {np.median(c('tick_ms')):.1f}")
+              f"{c('clearance').min():.1f}, {c('whole_arm').min():.1f} | {np.median(c('error')):.1f} | {np.median(c('tick_ms')):.1f}")

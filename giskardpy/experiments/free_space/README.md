@@ -32,8 +32,11 @@ links by up to 57 mm and leave up to 16 mm uncovered, and 10 of the 41 are less 
 This is not a replacement for the collision avoidance of Giskard yet:
 
 - A collision of the right arm with an obstacle does not cancel the motion, so a run with spheres
-  cannot end in a violation because of one. The benchmark still measures the distance of the
-  whole robot with Bullet after every tick.
+  cannot end in a violation because of one. The benchmark still measures distances with Bullet
+  after every tick, but only of the links that `pr2.srdf` does not leave out. It leaves out
+  `r_elbow_flex_link`, `r_forearm_roll_link`, `r_wrist_flex_link` and two links without spheres,
+  so no result here says how close these came. `sphere_avoidance.py` ignores this and gives the
+  first three 8 of its 41 spheres.
 - The boxes are read once at the start. The arm does not avoid a box where it moves to, or one
   that appears. Only boxes are supported, and held objects have no spheres.
 
@@ -83,7 +86,8 @@ of `krrood-random-events` has to be built as well:
 ### Final test, on scenes 800-824 and 900-914
 
 `results/final`, made by `final_runs.sh` with settings fixed before. No run ended in a collision
-violation. Base travel is the median and wiggle the mean, both over all runs. Wiggle is the joint
+violation, which with spheres does not cover the right arm. The distances to obstacles leave out
+the links named above. Base travel is the median and wiggle the mean, both over all runs. Wiggle is the joint
 motion that a moving average over a second does not have, in rad/s. Time is the median of the
 runs that reached the goal. `before` means the settings of the last column above.
 
@@ -136,6 +140,29 @@ it the field lookup. A path lookup takes 0.03 ms.
   Failed poses repeat it. The old choice took 64 and 73 ms, at most 175 and 709 ms. These
   numbers include a new field;
 - a new field to reach or to retract: 3 to 130 ms.
+
+### One Bullet object per sphere
+
+`bullet_sphere_detector.py` follows the collision rules, so 33 spheres are used, and gives
+their contacts to the avoidance and the collision stop of Giskard. `check_bullet_spheres.py`:
+191 of 192 expected contacts are found, the other is at the limit, and the distances agree
+within 0.70 mm. The detector builds all of its objects again when the model changes, which
+removes the spheres, so they have to be added again.
+
+The fixed-target test in 15 poses, with conditions set before: at most 0.05 reversals per
+second, at least 4 cm from obstacles with all meshes, no errors or collision stops.
+
+| with damping 0.1 | reversals per s | closest: checked links | closest: whole arm | tick |
+|---|---|---|---|---|
+| Bullet | 3.97 | 3.1 cm | 3.1 cm | 1.8 ms |
+| computed spheres (41) | 0.02 | 4.4 cm | 4.4 cm | 2.6 ms |
+| Bullet spheres (33), 1 contact | 2.56 | 3.6 cm | 3.6 cm | 2.1 ms |
+| Bullet spheres (33), 4 contacts | 0.01 | 4.4 cm | **3.8 cm** | 2.3 ms |
+
+8, 16 and 32 contacts give the same motion as 4 up to rounding, and take 2.5 to 3.0 ms. Without
+damping, 16 contacts still leave 2.56 reversals per second. **The distance condition is not
+met**, because of `r_elbow_flex_link` in window 0, which the rules leave out. The whole arm is
+closer than 4 cm in 1 pose, with Bullet and damping in 4.
 
 ### How the settings were chosen, on tuning scenes
 
