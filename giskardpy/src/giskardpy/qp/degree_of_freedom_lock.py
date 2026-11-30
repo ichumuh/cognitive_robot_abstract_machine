@@ -9,6 +9,8 @@ from dataclasses import dataclass
 import krrood.symbolic_math.symbolic_math as sm
 from semantic_digital_twin.world_description.degree_of_freedom import DegreeOfFreedom
 
+# %% locks
+
 
 @dataclass(kw_only=True)
 class DegreeOfFreedomLock:
