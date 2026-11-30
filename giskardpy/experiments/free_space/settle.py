@@ -23,6 +23,12 @@ OPTIONS = {
     "bullet_4_damping_0.1": dict(contacts=4, damping=0.1),
     "spheres": dict(spheres=True), "spheres_light": dict(spheres=True, weight_per_constraint=10.0),
     "spheres_damping_0.1": dict(spheres=True, damping=0.1),
+    "spheres_damping_0.03": dict(spheres=True, damping=0.03),
+    "spheres_damping_0.3": dict(spheres=True, damping=0.3),
+    "spheres_damping_1": dict(spheres=True, damping=1.0),
+    "bullet_4_damping_0.3": dict(contacts=4, damping=0.3),
+    "bullet_4_damping_1": dict(contacts=4, damping=1.0),
+    "bullet_4_damping_3": dict(contacts=4, damping=3.0),
 }
 
 
