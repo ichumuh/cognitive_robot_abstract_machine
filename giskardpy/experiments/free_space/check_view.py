@@ -37,6 +37,13 @@ node.create_subscription(MarkerArray, "/free_space/guidance", on_guidance, latch
 end = time.time() + float(sys.argv[1])
 while time.time() < end: rclpy.spin_once(node, timeout_sec=0.05)
 print("clears", clears)
+by_type = lambda kind: [x for x in world.values() if x.type == kind]
+names = lambda markers: sorted({x.header.frame_id.split("/")[-1] for x in markers})
+spheres = by_type(Marker.SPHERE)
+print("last world:", len(spheres), "spheres on", names(spheres))
+print("   their diameters in cm", sorted(round(100 * x.scale.x, 1) for x in spheres)[::8], "colors", {(round(x.color.r, 2), round(x.color.g, 2), round(x.color.b, 2), x.color.a) for x in spheres})
+print("  ", len(by_type(Marker.MESH_RESOURCE)), "meshes, of the right arm:", [n for n in names(by_type(Marker.MESH_RESOURCE)) if n.startswith("r_")])
+print("  ", len(by_type(Marker.CUBE)), "boxes on", names(by_type(Marker.CUBE)))
 for title, r in runs.items():
     tips = np.array(r["tips"])
     print(title, "|", r["end"], "| messages", r["n"], "seconds", round(r["times"][-1] - r["times"][0], 1),

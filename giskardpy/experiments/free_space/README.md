@@ -27,7 +27,17 @@ With Bullet, the arm swings against obstacles without end. `settle.py` shows it 
 base and a fixed target. Instead, every sphere of the arm avoids up to three boxes
 (`sphere_avoidance.py`), and the joints are lightly damped. The spheres come from the branch
 `sphere-approximation`, which `fit_spheres.py` reads without merging it. They reach out of the
-links by up to 57 mm. All methods use this unless told otherwise:
+links by up to 57 mm and leave up to 16 mm uncovered, and 10 of the 41 are less than 2 cm wide.
+
+This is not a replacement for the collision avoidance of Giskard yet:
+
+- A collision of the right arm with an obstacle does not cancel the motion, so a run with spheres
+  cannot end in a violation because of one. The benchmark still measures the distance of the
+  whole robot with Bullet after every tick.
+- The boxes are read once at the start. The arm does not avoid a box where it moves to, or one
+  that appears. Only boxes are supported, and held objects have no spheres.
+
+All methods use this unless told otherwise:
 
 | setting | default | before |
 |---|---|---|
@@ -48,6 +58,12 @@ Results from before this need the settings of the last column.
 
 `bench.py <wall|clutter|window|island> <first seed> <count> <output> <method>... [hold]`;
 `hold` keeps the gripper pointing forward.
+
+RViz shows the shapes that avoid obstacles: the spheres of the right arm and gripper (red) and
+the collision meshes of everything else. With `SPHERES=0` and in `run.py`, the arm is shown by
+its collision meshes too. Self-collisions are always avoided by the meshes. Bullet splits meshes
+that are not convex, which is not shown. With spheres, two small links (`NOT_AVOIDED`) avoid
+nothing and are left out.
 
 RViz needs the fixed frame `map` and two `MarkerArray` displays with durability *Transient
 Local*: `/semworld/viz_marker` and `/free_space/guidance`. The guidance shows the goal (green),

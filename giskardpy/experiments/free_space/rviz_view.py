@@ -1,17 +1,48 @@
-"""Shows a run in RViz: the world with VizMarkerPublisher, and the guidance with a few own markers."""
+"""Shows a run in RViz: the shapes that avoid obstacles, and the guidance with a few own markers."""
 from __future__ import annotations
+import json
 import time
+from dataclasses import dataclass
 
 import numpy as np
 import rclpy
 from geometry_msgs.msg import Point
 from rclpy.qos import DurabilityPolicy, QoSProfile
-from semantic_digital_twin.adapters.ros.visualization.viz_marker import VizMarkerPublisher
+from krrood_spatial_math.spatial_types import HomogeneousTransformationMatrix
+from semantic_digital_twin.adapters.ros.visualization.viz_marker import ShapeSource, VizMarkerPublisher
+from semantic_digital_twin.world_description.geometry import Color, Sphere
 from visualization_msgs.msg import Marker, MarkerArray
+
+from sphere_avoidance import NOT_AVOIDED, SPHERES
 
 GUIDANCE_TOPIC = "/free_space/guidance"
 TICK_SECONDS = 0.05
 LATCHED = QoSProfile(depth=1, durability=DurabilityPolicy.TRANSIENT_LOCAL)
+
+
+@dataclass(eq=False, kw_only=True)
+class AvoidanceShapePublisher(VizMarkerPublisher):
+    """
+    Shows the collision meshes, or for the links that avoid obstacles by spheres, those.
+
+    Self-collisions are avoided by the meshes in both cases. Bullet also splits meshes
+    that are not convex, which is not shown.
+    """
+
+    shows_spheres: bool
+
+    def _select_shapes(self, body):
+        name = str(body.name).split("/")[-1]
+        if not self.shows_spheres:
+            return super()._select_shapes(body)
+        if name in NOT_AVOIDED:
+            return []
+        spheres = json.loads(SPHERES.read_text()).get(name)
+        if spheres is None:
+            return super()._select_shapes(body)
+        return [Sphere(origin=HomogeneousTransformationMatrix.from_xyz_rpy(x, y, z, reference_frame=body),
+                       radius=radius, color=Color(hue=0.02, saturation=0.75, value=0.95))
+                for x, y, z, radius in spheres]
 
 
 class RvizView:
@@ -22,7 +53,7 @@ class RvizView:
     latched publisher behind, which would show an old world to a late RViz.
     """
 
-    def __init__(self, world, goal, title):
+    def __init__(self, world, goal, title, shows_spheres=False):
         if not rclpy.ok():
             rclpy.init()
         self.world, self.goal, self.title = world, goal, title
@@ -31,7 +62,8 @@ class RvizView:
         self.base_trail = []
         self.node = rclpy.create_node("free_space_view")
         self._clear_world_markers()
-        self.world_view = VizMarkerPublisher(_world=world, node=self.node)
+        self.world_view = AvoidanceShapePublisher(_world=world, node=self.node, shows_spheres=shows_spheres,
+                                                  shape_source=ShapeSource.COLLISION_ONLY)
         self.frame = self.world_view.tf_publisher.frame_names.assign(world.root)
         self.guidance = self.node.create_publisher(MarkerArray, GUIDANCE_TOPIC, LATCHED)
         self.next_tick = None

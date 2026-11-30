@@ -156,7 +156,7 @@ def execute_method(world, method, goal, *, lower, upper, hold=False, title=None,
     chart.add_nodes(nodes=nodes + (avoidance_options.avoidance_nodes(robot, boxes) if avoidance is None
                                    else [make(robot=robot) for make in avoidance]))
     executor.compile(statechart=chart)
-    view = run.RvizView(world, goal, title) if run.SHOW and title else None
+    view = run.RvizView(world, goal, title, shows_spheres=avoidance is None and avoidance_options.SPHERES) if run.SHOW and title else None
     if view:
         view.show_start(start, path)
     outcome, tips, states, ticks, clearance = "TIMEOUT", [start], [], [], np.inf

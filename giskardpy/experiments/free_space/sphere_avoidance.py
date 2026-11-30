@@ -17,6 +17,11 @@ from krrood.symbolic_math.symbolic_math import FloatVariable
 from krrood_spatial_math.spatial_types import Point3, Vector3
 
 SPHERES = Path(__file__).with_name("arm_spheres.json")
+NOT_AVOIDED = ("r_upper_arm_roll_link", "r_wrist_roll_link")
+"""
+Links with neither spheres nor contacts of Bullet, because they are in a collision group
+with links that have spheres.
+"""
 NOTICE = 0.05
 """How much further than the buffer away a box is already avoided, as for Bullet."""
 
