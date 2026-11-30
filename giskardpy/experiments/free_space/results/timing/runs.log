@@ -1,0 +1,46 @@
+=== stand, gripper free
+once: load the reach of the arm 0.41 s
+once: load the arm poses of the room 0.23 s
+wall 0: reached after 222 ticks, whole tick median 2.77 max 5.0 ms, setup 61 ms; on_tick over 20 ms: 1, over 50: 1
+    tick    0:      59 ms {'room of staying': 34, 'choose a pose': 2, 'new field to reach (and the rest of its start)': 23}
+window 3: reached after 213 ticks, whole tick median 3.01 max 29.8 ms, setup 45 ms; on_tick over 20 ms: 2, over 50: 1
+    tick    0:     990 ms {'room of staying': 0, 'choose a pose': 932, 'new field to retract': 57}
+    tick   68:      28 ms {'new field to reach (and the rest of its start)': 27}
+window 5: reached after 337 ticks, whole tick median 3.31 max 24.9 ms, setup 42 ms; on_tick over 20 ms: 2, over 50: 1
+    tick    0:    2168 ms {'room of staying': 0, 'choose a pose': 2111, 'new field to retract': 55}
+    tick  114:      22 ms {'new field to reach (and the rest of its start)': 22}
+clutter 4: reached after 206 ticks, whole tick median 3.18 max 32.3 ms, setup 62 ms; on_tick over 20 ms: 2, over 50: 1
+    tick    0:      93 ms {'room of staying': 0, 'choose a pose': 87, 'new field to retract': 5}
+    tick   29:      29 ms {'new field to reach (and the rest of its start)': 28}
+island 0: reached after 296 ticks, whole tick median 2.74 max 49.6 ms, setup 167 ms; on_tick over 20 ms: 2, over 50: 1
+    tick    0:     181 ms {'room of staying': 0, 'choose a pose': 48, 'new field to retract': 129}
+    tick  186:      46 ms {'new field to reach (and the rest of its start)': 46}
+on_tick without the slow ones: median 0.563 ms, p99 0.939 ms
+=== whole_body, gripper free
+wall 0: reached after 80 ticks, whole tick median 2.38 max 3.2 ms, setup 124 ms; on_tick over 20 ms: 0, over 50: 0
+window 3: reached after 122 ticks, whole tick median 3.69 max 6.7 ms, setup 92 ms; on_tick over 20 ms: 0, over 50: 0
+clutter 4: reached after 231 ticks, whole tick median 3.48 max 4.9 ms, setup 122 ms; on_tick over 20 ms: 0, over 50: 0
+on_tick without the slow ones: median 0.774 ms, p99 1.103 ms
+=== stand, gripper forward, the scenes with the longest pauses
+once: load the reach of the arm 1.32 s
+once: load the arm poses of the room 0.22 s
+clutter 901: TIMEOUT after 1200 ticks, whole tick median 3.14 max 6420.0 ms, setup 64 ms; on_tick over 20 ms: 7, over 50: 4
+    tick    0:    7476 ms {'room of staying': 0, 'choose a pose': 7411, 'new field to retract': 62}
+    tick  210:      20 ms {'new field to reach (and the rest of its start)': 20}
+    tick  398:    6417 ms {'choose a pose': 6351, 'new field to retract': 64}
+    tick  547:      21 ms {'new field to reach (and the rest of its start)': 21}
+    tick  771:    5343 ms {'choose a pose': 5337, 'new field to retract': 4}
+    tick  804:      21 ms {'new field to reach (and the rest of its start)': 21}
+    tick  969:    4826 ms {'choose a pose': 4761, 'new field to retract': 63}
+window 900: TIMEOUT after 1200 ticks, whole tick median 3.77 max 5655.2 ms, setup 44 ms; on_tick over 20 ms: 6, over 50: 5
+    tick    0:    2899 ms {'room of staying': 0, 'choose a pose': 2840, 'new field to retract': 57}
+    tick  153:      21 ms {'new field to reach (and the rest of its start)': 20}
+    tick  360:    5635 ms {'choose a pose': 5630, 'new field to retract': 3}
+    tick  432:      19 ms {'new field to reach (and the rest of its start)': 18}
+    tick  579:    5635 ms {'choose a pose': 5631, 'new field to retract': 3}
+    tick  644:      17 ms {'new field to reach (and the rest of its start)': 16}
+    tick  790:    5645 ms {'choose a pose': 5639, 'new field to retract': 3}
+    tick  861:      18 ms {'new field to reach (and the rest of its start)': 18}
+    tick 1008:    5651 ms {'choose a pose': 5645, 'new field to retract': 3}
+    tick 1074:      19 ms {'new field to reach (and the rest of its start)': 18}
+on_tick without the slow ones: median 0.582 ms, p99 0.889 ms

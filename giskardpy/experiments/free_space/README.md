@@ -115,8 +115,27 @@ runs that reached the goal. `before` means the settings of the last column above
 - With the gripper forward, `stand` drives more than before, also in the scenes both reach
   (0.58 m instead of 0.45 m).
 - The live field still reaches no more than a path traced through it.
-- Choosing a pose blocks a control tick for up to 6.6 s, or 8.6 s with `stand_trace`, which
-  simulated time does not include.
+- Choosing a pose blocks a control tick, which simulated time does not include. `tick_ms_max`
+  in these results leaves out the first five ticks, and so the first choice. See below.
+
+### Time in the control loop
+
+`timing_parts.py` replays 1089 recorded states of the arm twice with each version, with nothing
+else of this experiment running (i7-9700K). Median of a whole tick: 1.88 ms with Bullet. Lock
+-0.01 ms, damping +0.14 ms, 4 contacts +0.04 ms, spheres +0.65 ms, of which 0.50 ms is their
+distance computation in Python. All but the 4 contacts together: 2.72 ms (p99 4.46 ms instead of
+3.28 ms). Leaving the arm out of the external checks of Bullet, which then are not used by the
+controller, saves 0.26 ms. The base guidance of `stand` takes another 0.56 ms, 0.21 to 0.31 ms of
+it the field lookup. A path lookup takes 0.03 ms.
+
+`timing_run.py` finds the slow ticks of `stand`, which is the only method that has them:
+
+- choosing a pose by room: 35 to 65 ms per pose, for at most 150. In the first tick of 40 of the
+  final scenes, gripper free: median 181 ms, over 1 s in 8, at most 3.5 s. With the gripper
+  forward: median 180 ms, over 1 s in 11, at most 7.2 s in this test and 7.5 s in a whole run.
+  Failed poses repeat it. The old choice took 64 and 73 ms, at most 175 and 709 ms. These
+  numbers include a new field;
+- a new field to reach or to retract: 3 to 130 ms.
 
 ### How the settings were chosen, on tuning scenes
 

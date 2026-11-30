@@ -200,7 +200,9 @@ def execute_method(world, method, goal, *, lower, upper, hold=False, title=None,
                   clearance_cm=None if np.isinf(clearance) else round(100 * clearance, 1),
                   setup_ms=round(1e3 * setup), tick_ms=round(1e3 * float(np.median(ticks)), 2),
                   refresh_failures=getattr(nodes[0], 'failures', None),
-                  tick_ms_max=round(1e3 * float(np.max(ticks[5:] or ticks)), 1))
+                  tick_ms_max=round(1e3 * float(np.max(ticks[5:] or ticks)), 1),
+                  # `stand` chooses its first pose in the first tick, which the other value leaves out
+                  first_ticks_ms_max=round(1e3 * float(np.max(ticks[:5])), 1) if ticks else None)
     log = getattr(nodes[0], "log", None)
     if log:
         modes = [bool(m) for m, _ in log]

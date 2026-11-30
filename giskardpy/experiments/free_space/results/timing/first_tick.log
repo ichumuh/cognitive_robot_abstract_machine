@@ -1,0 +1,24 @@
+=== first tick, scenes 800 10, room choice
+40 scenes: median 181 ms, p90 2050, max 3505; over 50 ms 37, over 200 ms 19, over 1 s 8
+   wall     median    59 ms, max   178 ms, rooms computed: median 1, max 12
+   window   median  1941 ms, max  3505 ms, rooms computed: median 51, max 85
+   clutter  median   137 ms, max   574 ms, rooms computed: median 2, max 12
+   island   median   206 ms, max   341 ms, rooms computed: median 2, max 6
+=== first tick, scenes 800 10, old choice (STAND_ROOM=0)
+40 scenes: median 64 ms, p90 173, max 175; over 50 ms 26, over 200 ms 0, over 1 s 0
+   wall     median    24 ms, max    66 ms, rooms computed: median 0, max 0
+   window   median    64 ms, max    73 ms, rooms computed: median 0, max 0
+   clutter  median    47 ms, max    82 ms, rooms computed: median 0, max 0
+   island   median   172 ms, max   175 ms, rooms computed: median 0, max 0
+=== first tick, scenes 900 10 hold, room choice
+40 scenes: median 180 ms, p90 3505, max 7235; over 50 ms 36, over 200 ms 16, over 1 s 11
+   wall     median    78 ms, max   146 ms, rooms computed: median 1, max 11
+   window   median  1807 ms, max  3376 ms, rooms computed: median 45, max 72
+   clutter  median   178 ms, max  7235 ms, rooms computed: median 3, max 111
+   island   median   203 ms, max  4990 ms, rooms computed: median 1, max 150
+=== first tick, scenes 900 10 hold, old choice (STAND_ROOM=0)
+40 scenes: median 73 ms, p90 241, max 709; over 50 ms 30, over 200 ms 6, over 1 s 0
+   wall     median    45 ms, max    70 ms, rooms computed: median 0, max 0
+   window   median    88 ms, max   266 ms, rooms computed: median 0, max 0
+   clutter  median    56 ms, max   293 ms, rooms computed: median 0, max 0
+   island   median   159 ms, max   709 ms, rooms computed: median 0, max 0

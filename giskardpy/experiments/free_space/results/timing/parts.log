@@ -1,0 +1,25 @@
+wall 0 reached 222 states
+window 3 reached 145 states
+window 5 reached 223 states
+clutter 2 reached 212 states
+clutter 4 reached 177 states
+island 0 reached 110 states
+
+version                        ticks | median ms:      total collisions statechart    spheres         qp      solve | total p95   p99 | variables equal inequal (mean) | compile s | errors
+no avoidance                    2178 |                 0.714      0.000      0.054      0.000      0.533      0.391 |      0.85  0.93 |       123    73     0.0 | 0.08 | 0
+bullet (today)                  2178 |                 1.883      0.591      0.065      0.000      1.047      0.597 |      2.76  3.28 |       144    83     3.1 | 0.51 | 0
++ lock                          2178 |                 1.874      0.589      0.065      0.000      1.045      0.597 |      2.71  3.20 |       144    83     3.1 | 0.52 | 0
++ damping                       2178 |                 2.025      0.593      0.065      0.000      1.183      0.729 |      2.90  3.44 |       189   126     3.1 | 0.53 | 0
+bullet, 4 contacts              2178 |                 1.925      0.596      0.066      0.000      1.086      0.598 |      2.81  3.38 |       144    83     3.4 | 0.64 | 0
+spheres                         2178 |                 2.528      0.461      0.583      0.504      1.309      0.757 |      3.70  4.24 |       154    86     8.0 | 0.68 | 0
+spheres + damping               2178 |                 2.707      0.462      0.584      0.504      1.473      0.895 |      3.84  4.54 |       199   129     8.0 | 0.70 | 0
+spheres + damping + lock        2178 |                 2.724      0.470      0.581      0.500      1.477      0.908 |      3.89  4.46 |       199   129     8.0 | 0.71 | 0
+the same, arm not in bullet     2178 |                 2.464      0.167      0.578      0.499      1.454      0.891 |      3.29  3.79 |       199   129     8.0 | 0.71 | 0
+
+one-offs, median and max ms
+  wall 0 {'field_lookup': [0.2125, 0.327], 'path_lookup': [0.028, 0.0781], 'field_build': [59.8709, 60.8938], 'trace_path': [15.8985, 16.1795], 'gcs_path': [52.9822, 53.5546], 'base_map_cost': [1.3895, 1.6201], 'hand_route_check': [0.1028, 0.1516], 'arm_room': [32.7364, 34.9297], 'old_choice': [1.9944, 2.1467], 'room_choice': [36.5863, 37.3556], 'room_choice_rooms': 1.0, 'reachable_field_build': [21.9336, 25.8633]}
+  window 3 {'field_lookup': [0.2627, 0.3816], 'path_lookup': [0.0276, 0.0589], 'field_build': [43.2341, 45.1137], 'trace_path': [21.9704, 22.6546], 'gcs_path': [84.5419, 86.055], 'base_map_cost': [0.8247, 0.9803], 'hand_route_check': [0.0164, 0.0231], 'arm_room': [0.0153, 0.0233], 'old_choice': [5.0546, 5.0858], 'room_choice': [940.6811, 943.3003], 'room_choice_rooms': 26.0}
+  window 5 {'field_lookup': [0.2665, 0.4158], 'path_lookup': [0.0294, 0.0705], 'field_build': [42.1946, 43.5301], 'trace_path': [22.0524, 22.445], 'gcs_path': [85.3446, 85.5585], 'base_map_cost': [0.8118, 0.8915], 'hand_route_check': [0.0159, 0.0229], 'arm_room': [0.0155, 0.0217], 'old_choice': [11.9511, 12.2684], 'room_choice': [2112.2371, 2123.4269], 'room_choice_rooms': 52.0}
+  clutter 2 {'field_lookup': [0.2579, 0.3712], 'path_lookup': [0.0291, 0.0606], 'field_build': [74.2118, 75.355], 'trace_path': [34.8938, 35.0055], 'gcs_path': [226.3088, 235.671], 'base_map_cost': [0.7809, 0.9947], 'hand_route_check': [0.022, 0.0504], 'arm_room': [0.0195, 0.0487], 'old_choice': [8.5216, 8.7114], 'room_choice': [286.8682, 290.021], 'room_choice_rooms': 6.0}
+  clutter 4 {'field_lookup': [0.3148, 0.5718], 'path_lookup': [0.0305, 0.0758], 'field_build': [61.6088, 63.9109], 'trace_path': [37.5838, 38.1811], 'gcs_path': [225.02, 240.3558], 'base_map_cost': [0.651, 0.733], 'hand_route_check': [0.0163, 0.0223], 'arm_room': [0.0189, 0.0251], 'old_choice': [4.5024, 5.0237], 'room_choice': [87.1425, 87.1765], 'room_choice_rooms': 2.0}
+  island 0 {'field_lookup': [0.2177, 0.3422], 'path_lookup': [0.0322, 0.0749], 'field_build': [165.455, 169.3006], 'trace_path': [31.8566, 32.6647], 'gcs_path': [56.1607, 57.3566], 'base_map_cost': [3.2605, 3.7274], 'hand_route_check': [0.0165, 0.0233], 'arm_room': [0.0157, 0.0217], 'old_choice': [20.3155, 20.3582], 'room_choice': [48.0429, 48.2422], 'room_choice_rooms': 1.0}
