@@ -1,0 +1,2 @@
+whole_body                    reached  96/100 clutter:21/25 island:25/25 wall:25/25 window:25/25 violated 0 exc 0
+    base m med 1.28 mean 1.71 | not driving m 0.93 | turn deg 61 | slow s mean 2.70 | starts mean 1.5 | stood still in 0 of 96 reached | seconds med 5.9 | setup ms med 124 max 398

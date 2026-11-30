@@ -1,0 +1,132 @@
+/tmp/claude-1000/-home-stelter-libs2-cognitive-robot-abstract-machine/5712af09-b7b1-4b16-8974-e77e5c36f402/scratchpad/combined/giskardpy/src/giskardpy/__init__.py
+/tmp/claude-1000/-home-stelter-libs2-cognitive-robot-abstract-machine/5712af09-b7b1-4b16-8974-e77e5c36f402/scratchpad/combined/semantic_digital_twin/src/semantic_digital_twin/__init__.py
+window 0 damping_0.1            {'reversals_per_s': 0.0, 'wiggle_rad_per_s': -0.0, 'moved': 0.0, 'clearance': 4.633, 'whole_arm': 3.873, 'error': 0.001, 'tick_ms': 3.473}
+window 0 real_damping_0.1       {'reversals_per_s': 0.0, 'wiggle_rad_per_s': 0.0, 'moved': 0.044, 'clearance': 4.729, 'whole_arm': 3.103, 'error': 0.001, 'tick_ms': 3.65}
+window 0 bullet_spheres_4_damping_0.1 {'reversals_per_s': 0.0, 'wiggle_rad_per_s': -0.0, 'moved': 0.001, 'clearance': 4.8, 'whole_arm': 3.831, 'error': 0.002, 'tick_ms': 3.748}
+window 0 real_4                 {'reversals_per_s': 0.2, 'wiggle_rad_per_s': -0.005, 'moved': 0.055, 'clearance': 4.763, 'whole_arm': 3.882, 'error': 0.0, 'tick_ms': 3.628}
+window 0 real_1_damping_0.1     {'reversals_per_s': 0.0, 'wiggle_rad_per_s': -0.001, 'moved': 0.056, 'clearance': 4.8, 'whole_arm': 3.569, 'error': 0.0, 'tick_ms': 3.539}
+window 0 real_4_damping_0.1     {'reversals_per_s': 0.0, 'wiggle_rad_per_s': -0.0, 'moved': 0.048, 'clearance': 4.8, 'whole_arm': 3.686, 'error': 0.001, 'tick_ms': 3.906}
+window 0 real_4_old_damping_0.1 {'reversals_per_s': 0.0, 'wiggle_rad_per_s': -0.0, 'moved': 0.001, 'clearance': 4.8, 'whole_arm': 3.831, 'error': 0.002, 'tick_ms': 3.383}
+window 0 real_8_damping_0.1     {'reversals_per_s': 0.0, 'wiggle_rad_per_s': -0.0, 'moved': 0.048, 'clearance': 4.8, 'whole_arm': 3.686, 'error': 0.001, 'tick_ms': 4.144}
+window 1 damping_0.1            {'reversals_per_s': 0.0, 'wiggle_rad_per_s': 0.0, 'moved': 0.082, 'clearance': 4.57, 'whole_arm': 4.57, 'error': 11.83, 'tick_ms': 3.184}
+window 1 real_damping_0.1       {'reversals_per_s': 0.0, 'wiggle_rad_per_s': -0.0, 'moved': 0.06, 'clearance': 4.568, 'whole_arm': 4.568, 'error': 12.034, 'tick_ms': 3.105}
+window 1 bullet_spheres_4_damping_0.1 {'reversals_per_s': 0.0, 'wiggle_rad_per_s': -0.0, 'moved': 0.105, 'clearance': 4.75, 'whole_arm': 4.75, 'error': 11.878, 'tick_ms': 3.527}
+window 1 real_4                 {'reversals_per_s': 0.2, 'wiggle_rad_per_s': -0.005, 'moved': 0.257, 'clearance': 4.75, 'whole_arm': 4.75, 'error': 11.825, 'tick_ms': 2.781}
+window 1 real_1_damping_0.1     {'reversals_per_s': 0.0, 'wiggle_rad_per_s': -0.0, 'moved': 0.062, 'clearance': 4.75, 'whole_arm': 4.75, 'error': 12.037, 'tick_ms': 2.797}
+window 1 real_4_damping_0.1     {'reversals_per_s': 0.0, 'wiggle_rad_per_s': -0.0, 'moved': 0.062, 'clearance': 4.75, 'whole_arm': 4.75, 'error': 12.031, 'tick_ms': 3.082}
+window 1 real_4_old_damping_0.1 {'reversals_per_s': 0.0, 'wiggle_rad_per_s': -0.0, 'moved': 0.105, 'clearance': 4.75, 'whole_arm': 4.75, 'error': 11.878, 'tick_ms': 3.083}
+window 1 real_8_damping_0.1     {'reversals_per_s': 0.0, 'wiggle_rad_per_s': -0.0, 'moved': 0.062, 'clearance': 4.75, 'whole_arm': 4.75, 'error': 12.031, 'tick_ms': 3.396}
+window 2 damping_0.1            {'reversals_per_s': 0.0, 'wiggle_rad_per_s': -0.0, 'moved': 0.033, 'clearance': 4.817, 'whole_arm': 4.817, 'error': 17.563, 'tick_ms': 1.541}
+window 2 real_damping_0.1       {'reversals_per_s': 0.0, 'wiggle_rad_per_s': -0.0, 'moved': 0.018, 'clearance': 4.803, 'whole_arm': 4.803, 'error': 19.148, 'tick_ms': 1.596}
+window 2 bullet_spheres_4_damping_0.1 {'reversals_per_s': 0.0, 'wiggle_rad_per_s': 0.0, 'moved': 0.032, 'clearance': 5.077, 'whole_arm': 5.077, 'error': 17.629, 'tick_ms': 2.003}
+window 2 real_4                 {'reversals_per_s': 0.4, 'wiggle_rad_per_s': 0.01, 'moved': 0.118, 'clearance': 5.084, 'whole_arm': 5.084, 'error': 17.587, 'tick_ms': 1.912}
+window 2 real_1_damping_0.1     {'reversals_per_s': 0.0, 'wiggle_rad_per_s': -0.0, 'moved': 0.016, 'clearance': 5.074, 'whole_arm': 5.074, 'error': 19.158, 'tick_ms': 1.78}
+window 2 real_4_damping_0.1     {'reversals_per_s': 0.0, 'wiggle_rad_per_s': -0.0, 'moved': 0.016, 'clearance': 5.074, 'whole_arm': 5.074, 'error': 19.158, 'tick_ms': 1.916}
+window 2 real_4_old_damping_0.1 {'reversals_per_s': 0.0, 'wiggle_rad_per_s': 0.0, 'moved': 0.032, 'clearance': 5.077, 'whole_arm': 5.077, 'error': 17.629, 'tick_ms': 2.049}
+window 2 real_8_damping_0.1     {'reversals_per_s': 0.0, 'wiggle_rad_per_s': -0.0, 'moved': 0.016, 'clearance': 5.074, 'whole_arm': 5.074, 'error': 19.158, 'tick_ms': 2.028}
+window 3 damping_0.1            {'reversals_per_s': 0.0, 'wiggle_rad_per_s': -0.0, 'moved': 0.054, 'clearance': 4.528, 'whole_arm': 4.528, 'error': 23.219, 'tick_ms': 1.75}
+window 3 real_damping_0.1       {'reversals_per_s': 0.0, 'wiggle_rad_per_s': -0.0, 'moved': 0.052, 'clearance': 4.998, 'whole_arm': 4.998, 'error': 23.805, 'tick_ms': 1.757}
+window 3 bullet_spheres_4_damping_0.1 {'reversals_per_s': 0.0, 'wiggle_rad_per_s': 0.0, 'moved': 0.06, 'clearance': 5.935, 'whole_arm': 5.935, 'error': 23.381, 'tick_ms': 1.989}
+window 3 real_4                 {'reversals_per_s': 0.0, 'wiggle_rad_per_s': -0.0, 'moved': 0.001, 'clearance': 5.05, 'whole_arm': 5.05, 'error': 23.23, 'tick_ms': 1.94}
+window 3 real_1_damping_0.1     {'reversals_per_s': 0.0, 'wiggle_rad_per_s': 0.0, 'moved': 0.057, 'clearance': 5.935, 'whole_arm': 5.935, 'error': 23.975, 'tick_ms': 1.955}
+window 3 real_4_damping_0.1     {'reversals_per_s': 0.0, 'wiggle_rad_per_s': 0.0, 'moved': 0.057, 'clearance': 5.935, 'whole_arm': 5.935, 'error': 23.975, 'tick_ms': 2.114}
+window 3 real_4_old_damping_0.1 {'reversals_per_s': 0.0, 'wiggle_rad_per_s': 0.0, 'moved': 0.06, 'clearance': 5.935, 'whole_arm': 5.935, 'error': 23.381, 'tick_ms': 2.051}
+window 3 real_8_damping_0.1     {'reversals_per_s': 0.0, 'wiggle_rad_per_s': 0.0, 'moved': 0.057, 'clearance': 5.935, 'whole_arm': 5.935, 'error': 23.975, 'tick_ms': 2.261}
+window 4 damping_0.1            {'reversals_per_s': 17.39, 'wiggle_rad_per_s': 0.98, 'moved': 1.266, 'clearance': 3.141, 'whole_arm': 3.141, 'error': 28.272, 'tick_ms': 1.678}
+window 4 real_damping_0.1       {'reversals_per_s': 17.99, 'wiggle_rad_per_s': 0.919, 'moved': 1.171, 'clearance': 3.304, 'whole_arm': 3.304, 'error': 27.668, 'tick_ms': 1.709}
+window 4 bullet_spheres_4_damping_0.1 {'reversals_per_s': 0.1, 'wiggle_rad_per_s': 0.0, 'moved': 0.117, 'clearance': 4.977, 'whole_arm': 4.977, 'error': 24.728, 'tick_ms': 2.121}
+window 4 real_4                 {'reversals_per_s': 14.27, 'wiggle_rad_per_s': 0.693, 'moved': 0.88, 'clearance': 4.977, 'whole_arm': 4.977, 'error': 24.721, 'tick_ms': 2.085}
+window 4 real_1_damping_0.1     {'reversals_per_s': 18.89, 'wiggle_rad_per_s': 0.789, 'moved': 1.038, 'clearance': 3.668, 'whole_arm': 3.668, 'error': 27.992, 'tick_ms': 1.945}
+window 4 real_4_damping_0.1     {'reversals_per_s': 0.0, 'wiggle_rad_per_s': -0.0, 'moved': 0.059, 'clearance': 4.977, 'whole_arm': 4.977, 'error': 26.748, 'tick_ms': 2.247}
+window 4 real_4_old_damping_0.1 {'reversals_per_s': 0.1, 'wiggle_rad_per_s': 0.0, 'moved': 0.117, 'clearance': 4.977, 'whole_arm': 4.977, 'error': 24.728, 'tick_ms': 2.209}
+window 4 real_8_damping_0.1     {'reversals_per_s': 0.0, 'wiggle_rad_per_s': -0.0, 'moved': 0.059, 'clearance': 4.977, 'whole_arm': 4.977, 'error': 26.748, 'tick_ms': 2.507}
+window 5 damping_0.1            {'reversals_per_s': 9.85, 'wiggle_rad_per_s': 0.417, 'moved': 0.502, 'clearance': 4.466, 'whole_arm': 3.662, 'error': 17.423, 'tick_ms': 2.092}
+window 5 real_damping_0.1       {'reversals_per_s': 9.55, 'wiggle_rad_per_s': 0.346, 'moved': 0.446, 'clearance': 4.512, 'whole_arm': 3.696, 'error': 17.395, 'tick_ms': 2.199}
+window 5 bullet_spheres_4_damping_0.1 {'reversals_per_s': 0.0, 'wiggle_rad_per_s': 0.0, 'moved': 0.079, 'clearance': 4.514, 'whole_arm': 4.371, 'error': 18.419, 'tick_ms': 2.618}
+window 5 real_4                 {'reversals_per_s': 0.0, 'wiggle_rad_per_s': -0.0, 'moved': 0.003, 'clearance': 4.546, 'whole_arm': 4.362, 'error': 18.418, 'tick_ms': 2.532}
+window 5 real_1_damping_0.1     {'reversals_per_s': 0.0, 'wiggle_rad_per_s': 0.002, 'moved': 0.096, 'clearance': 4.55, 'whole_arm': 4.371, 'error': 18.419, 'tick_ms': 2.432}
+window 5 real_4_damping_0.1     {'reversals_per_s': 0.0, 'wiggle_rad_per_s': 0.001, 'moved': 0.11, 'clearance': 4.55, 'whole_arm': 4.375, 'error': 18.42, 'tick_ms': 2.75}
+window 5 real_4_old_damping_0.1 {'reversals_per_s': 0.0, 'wiggle_rad_per_s': 0.0, 'moved': 0.079, 'clearance': 4.514, 'whole_arm': 4.371, 'error': 18.419, 'tick_ms': 2.682}
+window 5 real_8_damping_0.1     {'reversals_per_s': 0.0, 'wiggle_rad_per_s': 0.001, 'moved': 0.11, 'clearance': 4.55, 'whole_arm': 4.375, 'error': 18.42, 'tick_ms': 3.2}
+window 6 damping_0.1            {'reversals_per_s': 0.0, 'wiggle_rad_per_s': -0.0, 'moved': 0.007, 'clearance': 4.584, 'whole_arm': 4.584, 'error': 0.001, 'tick_ms': 2.119}
+window 6 real_damping_0.1       {'reversals_per_s': 0.0, 'wiggle_rad_per_s': -0.001, 'moved': 0.023, 'clearance': 4.779, 'whole_arm': 4.779, 'error': 0.002, 'tick_ms': 2.133}
+window 6 bullet_spheres_4_damping_0.1 {'reversals_per_s': 0.0, 'wiggle_rad_per_s': -0.001, 'moved': 0.032, 'clearance': 5.045, 'whole_arm': 5.045, 'error': 0.0, 'tick_ms': 2.526}
+window 6 real_4                 {'reversals_per_s': 0.0, 'wiggle_rad_per_s': 0.0, 'moved': 0.0, 'clearance': 5.128, 'whole_arm': 5.128, 'error': 0.001, 'tick_ms': 2.399}
+window 6 real_1_damping_0.1     {'reversals_per_s': 0.0, 'wiggle_rad_per_s': -0.001, 'moved': 0.051, 'clearance': 5.048, 'whole_arm': 5.048, 'error': 0.001, 'tick_ms': 2.378}
+window 6 real_4_damping_0.1     {'reversals_per_s': 0.0, 'wiggle_rad_per_s': -0.001, 'moved': 0.051, 'clearance': 5.048, 'whole_arm': 5.048, 'error': 0.001, 'tick_ms': 2.548}
+window 6 real_4_old_damping_0.1 {'reversals_per_s': 0.0, 'wiggle_rad_per_s': -0.001, 'moved': 0.032, 'clearance': 5.045, 'whole_arm': 5.045, 'error': 0.0, 'tick_ms': 2.596}
+window 6 real_8_damping_0.1     {'reversals_per_s': 0.0, 'wiggle_rad_per_s': -0.001, 'moved': 0.051, 'clearance': 5.048, 'whole_arm': 5.048, 'error': 0.003, 'tick_ms': 3.013}
+window 7 damping_0.1            {'reversals_per_s': 0.0, 'wiggle_rad_per_s': 0.0, 'moved': 0.0, 'clearance': 4.995, 'whole_arm': 4.995, 'error': 0.0, 'tick_ms': 1.738}
+window 7 real_damping_0.1       {'reversals_per_s': 0.0, 'wiggle_rad_per_s': 0.0, 'moved': 0.0, 'clearance': 5.09, 'whole_arm': 5.09, 'error': 0.003, 'tick_ms': 1.593}
+window 7 bullet_spheres_4_damping_0.1 {'reversals_per_s': 0.0, 'wiggle_rad_per_s': 0.0, 'moved': 0.0, 'clearance': 5.725, 'whole_arm': 5.725, 'error': 0.0, 'tick_ms': 2.144}
+window 7 real_4                 {'reversals_per_s': 0.0, 'wiggle_rad_per_s': -0.0, 'moved': 0.0, 'clearance': 5.843, 'whole_arm': 5.843, 'error': 0.006, 'tick_ms': 1.933}
+window 7 real_1_damping_0.1     {'reversals_per_s': 0.0, 'wiggle_rad_per_s': -0.0, 'moved': 0.0, 'clearance': 5.793, 'whole_arm': 5.793, 'error': 0.004, 'tick_ms': 1.915}
+window 7 real_4_damping_0.1     {'reversals_per_s': 0.0, 'wiggle_rad_per_s': 0.0, 'moved': 0.0, 'clearance': 5.793, 'whole_arm': 5.793, 'error': 0.003, 'tick_ms': 2.116}
+window 7 real_4_old_damping_0.1 {'reversals_per_s': 0.0, 'wiggle_rad_per_s': 0.0, 'moved': 0.0, 'clearance': 5.725, 'whole_arm': 5.725, 'error': 0.0, 'tick_ms': 2.199}
+window 7 real_8_damping_0.1     {'reversals_per_s': 0.0, 'wiggle_rad_per_s': -0.0, 'moved': 0.0, 'clearance': 5.793, 'whole_arm': 5.793, 'error': 0.004, 'tick_ms': 2.249}
+window 503 damping_0.1            {'reversals_per_s': 21.81, 'wiggle_rad_per_s': 0.853, 'moved': 1.05, 'clearance': 3.775, 'whole_arm': 3.775, 'error': 27.033, 'tick_ms': 3.482}
+window 503 real_damping_0.1       {'reversals_per_s': 20.3, 'wiggle_rad_per_s': 0.777, 'moved': 1.021, 'clearance': 3.59, 'whole_arm': 3.59, 'error': 27.175, 'tick_ms': 3.604}
+window 503 bullet_spheres_4_damping_0.1 {'reversals_per_s': 0.0, 'wiggle_rad_per_s': -0.0, 'moved': 0.379, 'clearance': 4.45, 'whole_arm': 4.45, 'error': 9.786, 'tick_ms': 3.467}
+window 503 real_4                 {'reversals_per_s': 15.38, 'wiggle_rad_per_s': 0.852, 'moved': 1.117, 'clearance': 4.208, 'whole_arm': 4.208, 'error': 9.836, 'tick_ms': 2.925}
+window 503 real_1_damping_0.1     {'reversals_per_s': 17.19, 'wiggle_rad_per_s': 0.531, 'moved': 0.91, 'clearance': 4.098, 'whole_arm': 4.098, 'error': 13.1, 'tick_ms': 3.328}
+window 503 real_4_damping_0.1     {'reversals_per_s': 0.0, 'wiggle_rad_per_s': -0.001, 'moved': 0.34, 'clearance': 4.361, 'whole_arm': 4.361, 'error': 10.305, 'tick_ms': 3.21}
+window 503 real_4_old_damping_0.1 {'reversals_per_s': 0.0, 'wiggle_rad_per_s': -0.0, 'moved': 0.379, 'clearance': 4.45, 'whole_arm': 4.45, 'error': 9.786, 'tick_ms': 3.138}
+window 503 real_8_damping_0.1     {'reversals_per_s': 0.0, 'wiggle_rad_per_s': -0.001, 'moved': 0.34, 'clearance': 4.361, 'whole_arm': 4.361, 'error': 10.305, 'tick_ms': 3.669}
+clutter 0 damping_0.1            {'reversals_per_s': 0.0, 'wiggle_rad_per_s': -0.0, 'moved': 0.041, 'clearance': 4.754, 'whole_arm': 4.754, 'error': 10.076, 'tick_ms': 2.423}
+clutter 0 real_damping_0.1       {'reversals_per_s': 0.0, 'wiggle_rad_per_s': -0.0, 'moved': 0.032, 'clearance': 4.757, 'whole_arm': 4.757, 'error': 16.32, 'tick_ms': 1.833}
+clutter 0 bullet_spheres_4_damping_0.1 {'reversals_per_s': 0.0, 'wiggle_rad_per_s': -0.0, 'moved': 0.037, 'clearance': 4.838, 'whole_arm': 4.838, 'error': 10.019, 'tick_ms': 2.644}
+clutter 0 real_4                 {'reversals_per_s': 0.0, 'wiggle_rad_per_s': -0.001, 'moved': 0.134, 'clearance': 4.838, 'whole_arm': 4.838, 'error': 10.122, 'tick_ms': 2.01}
+clutter 0 real_1_damping_0.1     {'reversals_per_s': 0.0, 'wiggle_rad_per_s': -0.0, 'moved': 0.029, 'clearance': 4.838, 'whole_arm': 4.838, 'error': 16.388, 'tick_ms': 2.038}
+clutter 0 real_4_damping_0.1     {'reversals_per_s': 0.0, 'wiggle_rad_per_s': -0.0, 'moved': 0.029, 'clearance': 4.838, 'whole_arm': 4.838, 'error': 16.388, 'tick_ms': 2.11}
+clutter 0 real_4_old_damping_0.1 {'reversals_per_s': 0.0, 'wiggle_rad_per_s': -0.0, 'moved': 0.037, 'clearance': 4.838, 'whole_arm': 4.838, 'error': 10.019, 'tick_ms': 2.8}
+clutter 0 real_8_damping_0.1     {'reversals_per_s': 0.0, 'wiggle_rad_per_s': -0.0, 'moved': 0.029, 'clearance': 4.838, 'whole_arm': 4.838, 'error': 16.388, 'tick_ms': 2.171}
+clutter 1 damping_0.1            {'reversals_per_s': 0.0, 'wiggle_rad_per_s': 0.0, 'moved': 0.0, 'clearance': 4.411, 'whole_arm': 4.411, 'error': 0.0, 'tick_ms': 2.592}
+clutter 1 real_damping_0.1       {'reversals_per_s': 0.0, 'wiggle_rad_per_s': -0.0, 'moved': 0.002, 'clearance': 4.415, 'whole_arm': 4.415, 'error': 0.006, 'tick_ms': 2.391}
+clutter 1 bullet_spheres_4_damping_0.1 {'reversals_per_s': 0.0, 'wiggle_rad_per_s': 0.0, 'moved': 0.0, 'clearance': 4.421, 'whole_arm': 4.421, 'error': 0.0, 'tick_ms': 2.886}
+clutter 1 real_4                 {'reversals_per_s': 0.0, 'wiggle_rad_per_s': 0.0, 'moved': 0.0, 'clearance': 4.421, 'whole_arm': 4.421, 'error': 0.001, 'tick_ms': 2.752}
+clutter 1 real_1_damping_0.1     {'reversals_per_s': 0.0, 'wiggle_rad_per_s': -0.0, 'moved': 0.002, 'clearance': 4.421, 'whole_arm': 4.421, 'error': 0.006, 'tick_ms': 2.781}
+clutter 1 real_4_damping_0.1     {'reversals_per_s': 0.0, 'wiggle_rad_per_s': -0.0, 'moved': 0.002, 'clearance': 4.421, 'whole_arm': 4.421, 'error': 0.006, 'tick_ms': 2.804}
+clutter 1 real_4_old_damping_0.1 {'reversals_per_s': 0.0, 'wiggle_rad_per_s': 0.0, 'moved': 0.0, 'clearance': 4.421, 'whole_arm': 4.421, 'error': 0.0, 'tick_ms': 2.914}
+clutter 1 real_8_damping_0.1     {'reversals_per_s': 0.0, 'wiggle_rad_per_s': -0.0, 'moved': 0.003, 'clearance': 4.421, 'whole_arm': 4.421, 'error': 0.006, 'tick_ms': 3.052}
+clutter 2 damping_0.1            {'reversals_per_s': 10.45, 'wiggle_rad_per_s': 0.408, 'moved': 0.708, 'clearance': 4.452, 'whole_arm': 4.452, 'error': 19.598, 'tick_ms': 1.744}
+clutter 2 real_damping_0.1       {'reversals_per_s': 1.21, 'wiggle_rad_per_s': 0.011, 'moved': 0.293, 'clearance': 4.641, 'whole_arm': 4.641, 'error': 23.766, 'tick_ms': 1.704}
+clutter 2 bullet_spheres_4_damping_0.1 {'reversals_per_s': 0.0, 'wiggle_rad_per_s': -0.001, 'moved': 0.142, 'clearance': 4.793, 'whole_arm': 4.793, 'error': 19.678, 'tick_ms': 2.149}
+clutter 2 real_4                 {'reversals_per_s': 6.93, 'wiggle_rad_per_s': 0.037, 'moved': 0.138, 'clearance': 4.778, 'whole_arm': 4.778, 'error': 19.678, 'tick_ms': 2.028}
+clutter 2 real_1_damping_0.1     {'reversals_per_s': 0.0, 'wiggle_rad_per_s': -0.001, 'moved': 0.094, 'clearance': 4.237, 'whole_arm': 4.237, 'error': 23.995, 'tick_ms': 1.935}
+clutter 2 real_4_damping_0.1     {'reversals_per_s': 0.0, 'wiggle_rad_per_s': -0.001, 'moved': 0.107, 'clearance': 5.022, 'whole_arm': 5.022, 'error': 23.926, 'tick_ms': 2.199}
+clutter 2 real_4_old_damping_0.1 {'reversals_per_s': 0.0, 'wiggle_rad_per_s': -0.001, 'moved': 0.142, 'clearance': 4.793, 'whole_arm': 4.793, 'error': 19.678, 'tick_ms': 2.245}
+clutter 2 real_8_damping_0.1     {'reversals_per_s': 0.0, 'wiggle_rad_per_s': -0.001, 'moved': 0.107, 'clearance': 5.019, 'whole_arm': 5.019, 'error': 23.926, 'tick_ms': 2.366}
+clutter 3 damping_0.1            {'reversals_per_s': 0.0, 'wiggle_rad_per_s': -0.0, 'moved': 0.009, 'clearance': 5.882, 'whole_arm': 5.882, 'error': 0.586, 'tick_ms': 1.621}
+clutter 3 real_damping_0.1       {'reversals_per_s': 0.0, 'wiggle_rad_per_s': -0.001, 'moved': 0.045, 'clearance': 5.884, 'whole_arm': 5.884, 'error': 1.678, 'tick_ms': 1.625}
+clutter 3 bullet_spheres_4_damping_0.1 {'reversals_per_s': 0.0, 'wiggle_rad_per_s': -0.0, 'moved': 0.009, 'clearance': 6.153, 'whole_arm': 6.153, 'error': 0.58, 'tick_ms': 1.775}
+clutter 3 real_4                 {'reversals_per_s': 0.0, 'wiggle_rad_per_s': -0.001, 'moved': 0.135, 'clearance': 5.931, 'whole_arm': 5.931, 'error': 0.465, 'tick_ms': 1.708}
+clutter 3 real_1_damping_0.1     {'reversals_per_s': 0.0, 'wiggle_rad_per_s': -0.001, 'moved': 0.045, 'clearance': 6.153, 'whole_arm': 6.153, 'error': 1.665, 'tick_ms': 1.817}
+clutter 3 real_4_damping_0.1     {'reversals_per_s': 0.0, 'wiggle_rad_per_s': -0.001, 'moved': 0.045, 'clearance': 6.153, 'whole_arm': 6.153, 'error': 1.665, 'tick_ms': 1.855}
+clutter 3 real_4_old_damping_0.1 {'reversals_per_s': 0.0, 'wiggle_rad_per_s': -0.0, 'moved': 0.009, 'clearance': 6.153, 'whole_arm': 6.153, 'error': 0.58, 'tick_ms': 1.817}
+clutter 3 real_8_damping_0.1     {'reversals_per_s': 0.0, 'wiggle_rad_per_s': -0.001, 'moved': 0.045, 'clearance': 6.153, 'whole_arm': 6.153, 'error': 1.665, 'tick_ms': 1.935}
+clutter 4 damping_0.1            {'reversals_per_s': 0.0, 'wiggle_rad_per_s': 0.0, 'moved': 0.161, 'clearance': 4.769, 'whole_arm': 4.769, 'error': 5.575, 'tick_ms': 1.591}
+clutter 4 real_damping_0.1       {'reversals_per_s': 0.0, 'wiggle_rad_per_s': 0.0, 'moved': 0.073, 'clearance': 4.788, 'whole_arm': 4.788, 'error': 7.866, 'tick_ms': 1.598}
+clutter 4 bullet_spheres_4_damping_0.1 {'reversals_per_s': 0.0, 'wiggle_rad_per_s': -0.001, 'moved': 0.198, 'clearance': 4.891, 'whole_arm': 4.891, 'error': 5.687, 'tick_ms': 1.832}
+clutter 4 real_4                 {'reversals_per_s': 0.1, 'wiggle_rad_per_s': -0.003, 'moved': 0.409, 'clearance': 4.893, 'whole_arm': 4.893, 'error': 5.65, 'tick_ms': 1.805}
+clutter 4 real_1_damping_0.1     {'reversals_per_s': 0.0, 'wiggle_rad_per_s': -0.0, 'moved': 0.089, 'clearance': 4.889, 'whole_arm': 4.889, 'error': 7.928, 'tick_ms': 1.815}
+clutter 4 real_4_damping_0.1     {'reversals_per_s': 0.0, 'wiggle_rad_per_s': -0.0, 'moved': 0.089, 'clearance': 4.891, 'whole_arm': 4.891, 'error': 7.927, 'tick_ms': 1.91}
+clutter 4 real_4_old_damping_0.1 {'reversals_per_s': 0.0, 'wiggle_rad_per_s': -0.001, 'moved': 0.198, 'clearance': 4.891, 'whole_arm': 4.891, 'error': 5.687, 'tick_ms': 1.937}
+clutter 4 real_8_damping_0.1     {'reversals_per_s': 0.0, 'wiggle_rad_per_s': -0.0, 'moved': 0.089, 'clearance': 4.891, 'whole_arm': 4.891, 'error': 7.927, 'tick_ms': 1.997}
+clutter 5 damping_0.1            {'reversals_per_s': 0.0, 'wiggle_rad_per_s': -0.0, 'moved': 0.025, 'clearance': 4.233, 'whole_arm': 4.233, 'error': 14.849, 'tick_ms': 1.695}
+clutter 5 real_damping_0.1       {'reversals_per_s': 0.0, 'wiggle_rad_per_s': -0.0, 'moved': 0.049, 'clearance': 4.586, 'whole_arm': 4.586, 'error': 14.853, 'tick_ms': 1.711}
+clutter 5 bullet_spheres_4_damping_0.1 {'reversals_per_s': 0.0, 'wiggle_rad_per_s': -0.0, 'moved': 0.003, 'clearance': 4.9, 'whole_arm': 4.9, 'error': 16.394, 'tick_ms': 1.907}
+clutter 5 real_4                 {'reversals_per_s': 0.0, 'wiggle_rad_per_s': 0.001, 'moved': 0.184, 'clearance': 5.493, 'whole_arm': 5.493, 'error': 16.387, 'tick_ms': 2.244}
+clutter 5 real_1_damping_0.1     {'reversals_per_s': 0.0, 'wiggle_rad_per_s': -0.0, 'moved': 0.021, 'clearance': 4.837, 'whole_arm': 4.837, 'error': 16.394, 'tick_ms': 2.285}
+clutter 5 real_4_damping_0.1     {'reversals_per_s': 0.0, 'wiggle_rad_per_s': -0.0, 'moved': 0.022, 'clearance': 4.947, 'whole_arm': 4.947, 'error': 16.394, 'tick_ms': 2.404}
+clutter 5 real_4_old_damping_0.1 {'reversals_per_s': 0.0, 'wiggle_rad_per_s': -0.0, 'moved': 0.003, 'clearance': 4.9, 'whole_arm': 4.9, 'error': 16.394, 'tick_ms': 2.437}
+clutter 5 real_8_damping_0.1     {'reversals_per_s': 0.0, 'wiggle_rad_per_s': -0.0, 'moved': 0.022, 'clearance': 4.947, 'whole_arm': 4.947, 'error': 16.394, 'tick_ms': 2.492}
+
+option                 runs  median/mean moved rad/s | still moving (>0.05) | reversals/s | min clearance: checked links, with the rest of the arm | error cm | tick ms
+damping_0.1              15  0.041 / 0.262 |  7 | 3.97 | 3.1, 3.1 | 11.8 | 1.7
+real_damping_0.1         15  0.049 / 0.222 |  7 | 3.27 | 3.3, 3.1 | 14.9 | 1.8
+bullet_spheres_4_damping_0.1   15  0.037 / 0.080 |  7 | 0.01 | 4.4, 3.8 | 10.0 | 2.1
+real_4                   15  0.134 / 0.229 | 10 | 2.50 | 4.2, 3.9 | 10.1 | 2.1
+real_1_damping_0.1       15  0.056 / 0.171 |  9 | 2.41 | 3.7, 3.6 | 13.1 | 2.0
+real_4_damping_0.1       15  0.051 / 0.069 |  8 | 0.00 | 4.4, 3.7 | 12.0 | 2.2
+real_4_old_damping_0.1   15  0.037 / 0.080 |  7 | 0.01 | 4.4, 3.8 | 10.0 | 2.4
+real_8_damping_0.1       15  0.051 / 0.069 |  8 | 0.00 | 4.4, 3.7 | 12.0 | 2.5

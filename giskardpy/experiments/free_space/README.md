@@ -164,6 +164,49 @@ damping, 16 contacts still leave 2.56 reversals per second. **The distance condi
 met**, because of `r_elbow_flex_link` in window 0, which the rules leave out. The whole arm is
 closer than 4 cm in 1 pose, with Bullet and damping in 4.
 
+### The real version: spheres as a collision rule, and `JointDamping`
+
+These are not on this branch yet. The runs combined this experiment with the local branches
+`sphere-collision-avoidance` and `joint-damping`; the scripts they used are next to the results
+(`code`, `tuning_code`). Distances are between the exact meshes of the checked links and
+obstacles. Tick times of these runs are not reliable.
+
+`JointDamping` divides by the velocity limit of a joint, as the scaling rule of Giskard says. On
+the PR2 this makes it 44 times as strong for the shoulder pan and 25 times for the shoulder lift
+as the `ArmDamping` of the experiment ("old scaling"), which uses 1 rad/s for all joints. Damping
+the torso as well left 12.0 instead of 10.0 cm to the target, so only the arm joints are damped.
+
+**Wiggle test** (`results/wiggle/settle_real*.log`): weight 0.1 with 4 contacts meets the
+conditions, 0.01 reversals per second and 4.4 cm for the checked links. So do 0.03 and 0.01, both
+with 4.2 cm. 0.003 does not (1.55 reversals per second).
+
+**Full motions** of `whole_body`, with 160 scenes per version. Limits set before, compared with
+meshes: at most 3 fewer targets reached, no errors and no more collision stops, at most half the
+wiggle, no closer to obstacles, at least half the torso movement and at most 30% more time
+(medians of the scenes both reach).
+
+| scenes | version | reached | extra time | wiggle | closest | limits |
+|---|---|---|---|---|---|---|
+| tuning, `results/real` | meshes | 145 | - | 0.227 | -0.1 cm | - |
+| | weight 0.1 | 140 | 38% | 0.040 | 4.2 cm | not met |
+| | weight 0.03 | 143 | 13% | 0.064 | 4.0 cm | met |
+| | weight 0.01 | 146 | 8% | 0.101 | 4.0 cm | met |
+| | old scaling, 0.1 | 145 | 5% | 0.043 | 4.0 cm | met |
+| final, `results/real_final` | meshes | 142 | - | 0.222 | 0.9 cm | - |
+| | **weight 0.03** | **138** | 7% | 0.055 | 4.0 cm | **not met** |
+| | old scaling, 0.1 | 138 | -4% | 0.035 | 4.1 cm | not met |
+
+- The tuning scenes (1000-1024, 1100-1114) were first the test of weight 0.1, which failed. The
+  rule for the follow-up was to take the highest of 0.03 and 0.01 that meets all limits, and to
+  stop if it fails on unused scenes (1200-1224, 1300-1314). **0.03 failed there by one target.**
+  Only 0.03 was judged; the old scaling was there to compare.
+- Final scenes, 0.03 against meshes: 1 gained, 5 lost (p = 0.22). The other limits are met, and no
+  run had an error or a collision stop. Runs closer than 4 cm to an obstacle: 29 with meshes, none
+  with either version with spheres.
+- 4 of the 5 lost scenes have the gripper forward and stalled 1.3 to 2.4 cm from the target. In
+  only 1 of the 5 did the meshes come closer than 4 cm. The old scaling loses the same 5 and one
+  more, and gains 2. So the scaling alone does not explain these 5, and why they are lost is not known.
+
 ### How the settings were chosen, on tuning scenes
 
 `results/wiggle`: full motions, and the fixed-target test with its poses (`shots.pkl`).

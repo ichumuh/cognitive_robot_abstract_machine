@@ -1,0 +1,18 @@
+window 0 real_4_arm_damping_0.1 {'reversals_per_s': 0.0, 'wiggle_rad_per_s': 0.0, 'moved': 0.027, 'clearance': 4.8, 'whole_arm': 4.001, 'error': 0.0, 'tick_ms': 3.403}
+window 1 real_4_arm_damping_0.1 {'reversals_per_s': 0.0, 'wiggle_rad_per_s': -0.0, 'moved': 0.108, 'clearance': 4.75, 'whole_arm': 4.75, 'error': 11.902, 'tick_ms': 3.097}
+window 2 real_4_arm_damping_0.1 {'reversals_per_s': 0.0, 'wiggle_rad_per_s': 0.001, 'moved': 0.043, 'clearance': 5.074, 'whole_arm': 5.074, 'error': 17.625, 'tick_ms': 2.106}
+window 3 real_4_arm_damping_0.1 {'reversals_per_s': 0.0, 'wiggle_rad_per_s': 0.0, 'moved': 0.059, 'clearance': 5.935, 'whole_arm': 5.935, 'error': 23.382, 'tick_ms': 2.207}
+window 4 real_4_arm_damping_0.1 {'reversals_per_s': 0.1, 'wiggle_rad_per_s': 0.0, 'moved': 0.109, 'clearance': 4.977, 'whole_arm': 4.977, 'error': 24.749, 'tick_ms': 2.328}
+window 5 real_4_arm_damping_0.1 {'reversals_per_s': 0.0, 'wiggle_rad_per_s': 0.001, 'moved': 0.084, 'clearance': 4.557, 'whole_arm': 4.371, 'error': 18.419, 'tick_ms': 2.899}
+window 6 real_4_arm_damping_0.1 {'reversals_per_s': 0.0, 'wiggle_rad_per_s': -0.001, 'moved': 0.032, 'clearance': 5.041, 'whole_arm': 5.041, 'error': 0.0, 'tick_ms': 2.857}
+window 7 real_4_arm_damping_0.1 {'reversals_per_s': 0.0, 'wiggle_rad_per_s': 0.0, 'moved': 0.0, 'clearance': 5.794, 'whole_arm': 5.794, 'error': 0.001, 'tick_ms': 2.109}
+window 503 real_4_arm_damping_0.1 {'reversals_per_s': 0.0, 'wiggle_rad_per_s': -0.0, 'moved': 0.374, 'clearance': 4.432, 'whole_arm': 4.432, 'error': 9.789, 'tick_ms': 3.182}
+clutter 0 real_4_arm_damping_0.1 {'reversals_per_s': 0.0, 'wiggle_rad_per_s': -0.0, 'moved': 0.058, 'clearance': 4.838, 'whole_arm': 4.838, 'error': 10.02, 'tick_ms': 2.676}
+clutter 1 real_4_arm_damping_0.1 {'reversals_per_s': 0.0, 'wiggle_rad_per_s': -0.0, 'moved': 0.002, 'clearance': 4.421, 'whole_arm': 4.421, 'error': 0.003, 'tick_ms': 2.909}
+clutter 2 real_4_arm_damping_0.1 {'reversals_per_s': 0.0, 'wiggle_rad_per_s': -0.001, 'moved': 0.148, 'clearance': 4.847, 'whole_arm': 4.847, 'error': 19.681, 'tick_ms': 2.295}
+clutter 3 real_4_arm_damping_0.1 {'reversals_per_s': 0.0, 'wiggle_rad_per_s': -0.0, 'moved': 0.029, 'clearance': 6.153, 'whole_arm': 6.153, 'error': 0.586, 'tick_ms': 1.879}
+clutter 4 real_4_arm_damping_0.1 {'reversals_per_s': 0.0, 'wiggle_rad_per_s': -0.001, 'moved': 0.208, 'clearance': 4.891, 'whole_arm': 4.891, 'error': 5.738, 'tick_ms': 1.964}
+clutter 5 real_4_arm_damping_0.1 {'reversals_per_s': 0.0, 'wiggle_rad_per_s': -0.0, 'moved': 0.003, 'clearance': 5.15, 'whole_arm': 5.15, 'error': 16.394, 'tick_ms': 2.497}
+
+option                 runs  median/mean moved rad/s | still moving (>0.05) | reversals/s | min clearance: checked links, with the rest of the arm | error cm | tick ms
+real_4_arm_damping_0.1   15  0.058 / 0.085 |  8 | 0.01 | 4.4, 4.0 | 10.0 | 2.5
