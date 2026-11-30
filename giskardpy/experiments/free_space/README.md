@@ -1,8 +1,8 @@
 # Free-space guidance (experiment)
 
 Gives Giskard a notion of free space without a joint-space planner, so it can be combined
-with other tasks. The QP and collision avoidance are unchanged, apart from the hard locks of
-degrees of freedom (`ConnectionLock` in `giskardpy`).
+with other tasks. Giskard itself only gained hard locks of degrees of freedom
+(`ConnectionLock`). The other avoidance and the damping below are part of the experiment.
 
 ## Methods
 
@@ -10,7 +10,9 @@ degrees of freedom (`ConnectionLock` in `giskardpy`).
   when the arm alone cannot get the hand to the goal from where the base is, and then to the
   cheapest pose from which it can. "Can" means: the goal and the hand are connected through
   cells that are both free and within the sampled reach of the arm (`arm_reach.py`). The hand
-  then follows a cost-to-go field through exactly these cells.
+  then follows a cost-to-go field through exactly these cells. Among these poses, staying
+  included, it weighs driving against the room of the whole arm on its best way to the goal
+  (`arm_room.py`). The base is unlocked while reaching only once the arm is stuck.
 - `whole_body`: the earlier approach. The base is never locked, so the hand goal drags it along
   even where no driving is needed. Its success rates hide that the QP moves the base wherever
   it likes.
@@ -18,6 +20,24 @@ degrees of freedom (`ConnectionLock` in `giskardpy`).
   to drive does not suit the arm.
 - `field5`: only the hand field. `gcs`, `gcs_short`: a path from the graph of convex sets, as it
   is and shortened.
+
+## Avoidance and damping
+
+With Bullet, the arm swings against obstacles without end. `settle.py` shows it with a locked
+base and a fixed target. Instead, every sphere of the arm avoids up to three boxes
+(`sphere_avoidance.py`), and the joints are lightly damped. The spheres come from the branch
+`sphere-approximation`, which `fit_spheres.py` reads without merging it. They reach out of the
+links by up to 57 mm. All methods use this unless told otherwise:
+
+| setting | default | before |
+|---|---|---|
+| `SPHERES` | 1 | 0 |
+| `ARM_DAMPING` | 0.1 | 0 |
+| `STAND_ROOM` (judge poses by room) | 1 | 0 |
+| `STAND_ROOM_WANTED` (metres) | 0.12 | unused |
+| `STAND_UNLOCK` (`never`, `stuck`, `past`, `both`) | `stuck` | `never` |
+
+Results from before this need the settings of the last column.
 
 ## Run
 
@@ -36,9 +56,60 @@ the trail of the hand (orange) and of the base (light blue), where the hand is g
 what the robot is doing: `arm` and `retract` with a locked base, `drive` with a free one.
 
 The first run samples the reach of the arm, which takes about 11 s, and keeps it in
-`arm_reach_samples.npz`. Delete that file to sample again.
+`arm_reach_samples.npz`. Delete that file to sample again. `build_room.py` has to be run once
+too, which takes about 3 minutes and makes `arm_room_samples.npz`. Both only fit the PR2, and
+the second only the height of the torso it was made at. After merging main, the compiled part
+of `krrood-random-events` has to be built as well:
+`python setup.py build_ext --inplace` in `krrood/krrood-random-events`.
 
 ## Results
+
+### Final test, on scenes 800-824 and 900-914
+
+`results/final`, made by `final_runs.sh` with settings fixed before. No run ended in a collision
+violation. Base travel is the median and wiggle the mean, both over all runs. Wiggle is the joint
+motion that a moving average over a second does not have, in rad/s. Time is the median of the
+runs that reached the goal. `before` means the settings of the last column above.
+
+| gripper free, 100 scenes | reached | base travel | time | wiggle | closest to an obstacle |
+|---|---|---|---|---|---|
+| `stand` | 97 | 0.45 m | 13.1 s | 0.051 | 4.2 cm |
+| `stand` before | 93 | 0.44 m | 11.7 s | 0.225 | 2.0 cm |
+| `whole_body` | 99 | 1.14 m | 5.8 s | 0.035 | 4.2 cm |
+| `whole_body` before | 100 | 1.17 m | 5.8 s | 0.185 | 0.7 cm |
+| `stand_trace` | 97 | 0.45 m | 12.8 s | 0.051 | 4.2 cm |
+
+| gripper forward, 60 scenes | reached | base travel | time | wiggle | closest to an obstacle |
+|---|---|---|---|---|---|
+| `stand` | 38 | 2.01 m | 17.8 s | 0.046 | 3.7 cm |
+| `stand` before | 36 | 0.82 m | 20.1 s | 0.126 | 2.1 cm |
+| `whole_body` | 42 | 1.52 m | 6.7 s | 0.031 | 4.1 cm |
+| `whole_body` before | 43 | 1.63 m | 6.0 s | 0.233 | 1.9 cm |
+| `stand_trace` | 39 | 1.31 m | 19.1 s | 0.037 | 3.7 cm |
+
+- The calmer arm holds up for both methods. Spheres and damping barely change how often
+  `whole_body` gets there: 99 instead of 100, and 42 instead of 43.
+- The better choice of poses and the later unlocking do not clearly help. Against `stand` before,
+  4 scenes are gained and none lost (p = 0.125), and 3 gained and 1 lost with the gripper
+  forward (p = 0.625). On the tuning scenes it had been 41 to 51 of 60 with the gripper forward.
+  These runs do not separate the two from spheres and damping.
+- No difference in success between `stand` and `whole_body` is clear either (`paired.py`, the
+  smallest p is 0.18), but `whole_body` takes less than half the time and reached at least as
+  many scenes. With the gripper free, it drives more than twice as far.
+- With the gripper forward, `stand` drives more than before, also in the scenes both reach
+  (0.58 m instead of 0.45 m).
+- The live field still reaches no more than a path traced through it.
+- Choosing a pose blocks a control tick for up to 6.6 s, or 8.6 s with `stand_trace`, which
+  simulated time does not include.
+
+### How the settings were chosen, on tuning scenes
+
+`results/wiggle`: full motions, and the fixed-target test with its poses (`shots.pkl`).
+`results/poses`: which of 200 poses of the base the arm gets to the goal from. Room tells these
+apart with an AUC of 0.90 in windows and 0.79 in clutter, the strict check with 0.71 and 0.55.
+`results/base_choice` and `results/room`: when the base is unlocked, and how much room counts.
+
+### Earlier versions
 
 `results/version_1` and `results/version_2` hold the runs of the earlier approach on scenes that
 were not used for tuning. They do not record how the base moved. `results/base` does: `base_m`
@@ -46,7 +117,7 @@ is how far it drove, `base_m_not_driving` how much of that while it was not told
 `base_slow_s` how long it crept, which makes the casters of the PR2 reorient, and `base_starts`
 how often it set off.
 
-`results/held_out` is the test of the locked base on new scenes, at the commit named in
+`results/held_out` is the earlier test of the locked base on new scenes, at the commit named in
 `version.txt`. All methods but `whole_body` lock the base and choose where to stand in the
 same way. No run ended in a collision violation.
 
@@ -60,5 +131,5 @@ same way. No run ended in a collision violation.
 With the base locked, the field read live has no advantage over a path. In the scenes both
 `stand` and `whole_body` reach, `stand` takes 10.8 s instead of 5.7 s, and 19.7 s instead of
 5.4 s with the gripper forward. Most failures of `stand` are windows.
-Choosing where to stand can block a control tick for about a second, which simulated time
+In that version, choosing where to stand blocks a control tick for about a second, which simulated time
 does not include.

@@ -1,0 +1,2 @@
+stand                         reached  93/100 clutter:22/25 island:25/25 wall:25/25 window:21/25 violated 0 exc 0
+    base m med 0.44 mean 0.96 | not driving m 0.00 | turn deg 30 | slow s mean 0.42 | starts mean 1.2 | stood still in 21 of 93 reached | seconds med 11.7 | setup ms med 69 max 660

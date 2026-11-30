@@ -1,0 +1,2 @@
+stand_trace              hold reached  39/ 60 clutter:9/15 island:10/15 wall:15/15 window:5/15 violated 0 exc 0
+    base m med 1.31 mean 2.02 | not driving m 0.11 | turn deg 51 | slow s mean 4.35 | starts mean 3.1 | stood still in 1 of 39 reached | seconds med 19.1 | setup ms med 64 max 2210
