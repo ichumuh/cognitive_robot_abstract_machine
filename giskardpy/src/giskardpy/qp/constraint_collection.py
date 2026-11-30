@@ -161,25 +161,18 @@ class ConstraintCollection:
         for lock in self.degree_of_freedom_locks:
             lock.is_active = sm.logic_and(is_running, lock.is_active)
 
-    def add_degree_of_freedom_lock(
-        self,
-        *,
-        degree_of_freedom: DegreeOfFreedom,
-        is_active: sm.Scalar | None = None,
-    ) -> None:
+    def add_degree_of_freedom_lock(self, *, degree_of_freedom: DegreeOfFreedom) -> None:
         """
         Locks a degree of freedom.
 
         Locking it while it moves brakes it within its jerk limit.
 
         :param degree_of_freedom: The degree of freedom to lock.
-        :param is_active: When it is locked; whenever the node the collection belongs to
-            is running if not given.
         """
         self.degree_of_freedom_locks.append(
             DegreeOfFreedomLock(
                 degree_of_freedom=degree_of_freedom,
-                is_active=sm.Scalar.const_true() if is_active is None else is_active,
+                is_active=sm.Scalar.const_true(),
             )
         )
 
