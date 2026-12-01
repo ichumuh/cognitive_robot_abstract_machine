@@ -8,7 +8,7 @@ from __future__ import annotations
 
 # %% Imports
 import math
-from dataclasses import dataclass
+from dataclasses import asdict, dataclass
 from enum import Enum
 from functools import cached_property
 
@@ -21,6 +21,7 @@ from typing_extensions import Self
 
 from krrood_spatial_math.spatial_types import HomogeneousTransformationMatrix
 from semantic_digital_twin.spatial_computations.exceptions import (
+    InvalidRadiusLimits,
     InvalidSphereCount,
     ShapeEnclosesNoVolume,
 )
@@ -67,6 +68,21 @@ class SphereApproximationLossWeights:
     Weight of the mean squared distance between the tangent plane at a surface point and
     the surface of its nearest sphere, measured along the surface normal.
     """
+
+    def blend(self, *, other: Self, other_share: float) -> Self:
+        """
+        :param other: The weights to blend these with, all above zero, as these are.
+        :param other_share: The share of the other weights, from 0 for only these to 1
+            for only the others.
+        :return: The geometric mean of each pair of weights, weighted by their shares.
+        """
+        other_weights = asdict(other)
+        return type(self)(
+            **{
+                name: weight ** (1 - other_share) * other_weights[name] ** other_share
+                for name, weight in asdict(self).items()
+            }
+        )
 
 
 class SphereApproximationFocus(Enum):
@@ -543,6 +559,16 @@ class SphereApproximation:
     The weight of every term of the loss.
     """
 
+    minimum_radius: float = 0.0
+    """
+    The smallest radius a sphere may have, in meters.
+    """
+
+    maximum_radius: float = math.inf
+    """
+    The largest radius a sphere may have, in meters.
+    """
+
     interior_point_count: int = 2000
     """
     The number of points drawn inside the mesh to measure how much of it is covered.
@@ -592,9 +618,19 @@ class SphereApproximation:
         :raises ShapeEnclosesNoVolume: If the mesh of :attr:`shape` bounds no volume.
         :raises InvalidSphereCount: If :attr:`sphere_count` spheres cannot be seeded on
             the interior samples.
+        :raises InvalidRadiusLimits: If no positive, finite radius lies between
+            :attr:`minimum_radius` and :attr:`maximum_radius`, or the former is negative.
         """
         if not self.mesh.is_volume:
             raise ShapeEnclosesNoVolume(face_count=len(self.mesh.faces))
+        if (
+            not 0 <= self.minimum_radius <= self.maximum_radius
+            or self.maximum_radius == 0
+            or math.isinf(self.minimum_radius)
+        ):
+            raise InvalidRadiusLimits(
+                minimum_radius=self.minimum_radius, maximum_radius=self.maximum_radius
+            )
         if not 1 <= self.sphere_count <= self.interior_point_count:
             raise InvalidSphereCount(
                 sphere_count=self.sphere_count,
@@ -612,9 +648,13 @@ class SphereApproximation:
     def mean_radius(self) -> float:
         """
         The radius that :attr:`sphere_count` equal spheres have when their volumes add
-        up to the volume of the mesh.
+        up to the volume of the mesh, moved to the nearest one between
+        :attr:`minimum_radius` and :attr:`maximum_radius`.
         """
-        return (3 * self.mesh.volume / (4 * math.pi * self.sphere_count)) ** (1 / 3)
+        unlimited_radius = (
+            3 * self.mesh.volume / (4 * math.pi * self.sphere_count)
+        ) ** (1 / 3)
+        return min(max(unlimited_radius, self.minimum_radius), self.maximum_radius)
 
     @cached_property
     def random_generator(self) -> np.random.Generator:
@@ -686,7 +726,8 @@ class SphereApproximation:
         :return: *sphere_set* with every sphere :meth:`misplaced_sphere_mask` flags moved,
             one after the other, to the interior sample the other spheres cover least.
             Its radius is the largest that reaches neither the other spheres nor out of
-            the mesh, kept between the collapse threshold and :attr:`mean_radius`.
+            the mesh, kept between the collapse threshold, or :attr:`minimum_radius` if that is
+            larger, and :attr:`mean_radius`.
         """
         misplaced = self.misplaced_sphere_mask(sphere_set=sphere_set)
         centers = sphere_set.centers.copy()
@@ -705,7 +746,7 @@ class SphereApproximation:
                         self.mesh, points[least_covered : least_covered + 1]
                     )[0],
                 ),
-                self.minimum_radius_ratio * self.mean_radius,
+                max(self.minimum_radius_ratio * self.mean_radius, self.minimum_radius),
                 self.mean_radius,
             )
             uncovered_depths = np.minimum(
@@ -718,19 +759,20 @@ class SphereApproximation:
     def variable_bounds(self) -> scipy.optimize.Bounds:
         """
         The bounds of the array :meth:`SphereSet.to_flat_array` returns, which keep
-        every center within the bounding box of the mesh and every radius non-negative.
+        every center within the bounding box of the mesh and every radius between
+        :attr:`minimum_radius` and :attr:`maximum_radius`.
         """
         return scipy.optimize.Bounds(
             lb=np.concatenate(
                 [
                     np.tile(self.mesh.bounds[0], self.sphere_count),
-                    np.zeros(self.sphere_count),
+                    np.full(self.sphere_count, self.minimum_radius),
                 ]
             ),
             ub=np.concatenate(
                 [
                     np.tile(self.mesh.bounds[1], self.sphere_count),
-                    np.full(self.sphere_count, np.inf),
+                    np.full(self.sphere_count, self.maximum_radius),
                 ]
             ),
         )
@@ -738,20 +780,23 @@ class SphereApproximation:
     def _initial_sphere_set(self) -> SphereSet:
         """
         :return: Spheres centred on distinct interior samples, with log-normally
-            distributed radii whose mean is :attr:`mean_radius`.
+            distributed radii whose mean is :attr:`mean_radius` before they are
+            limited to :attr:`minimum_radius` and :attr:`maximum_radius`.
         """
         points = self.samples.interior_points
+        centers = points[
+            self.random_generator.choice(
+                len(points), size=self.sphere_count, replace=False
+            )
+        ].copy()
+        radii = self.random_generator.lognormal(
+            mean=math.log(self.mean_radius) - self.initial_radius_spread**2 / 2,
+            sigma=self.initial_radius_spread,
+            size=self.sphere_count,
+        )
         return SphereSet(
-            centers=points[
-                self.random_generator.choice(
-                    len(points), size=self.sphere_count, replace=False
-                )
-            ].copy(),
-            radii=self.random_generator.lognormal(
-                mean=math.log(self.mean_radius) - self.initial_radius_spread**2 / 2,
-                sigma=self.initial_radius_spread,
-                size=self.sphere_count,
-            ),
+            centers=centers,
+            radii=np.clip(radii, self.minimum_radius, self.maximum_radius),
         )
 
     def _optimise(self, *, sphere_set: SphereSet) -> SphereSet:

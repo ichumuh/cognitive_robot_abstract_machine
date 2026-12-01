@@ -455,7 +455,7 @@ class TestCollisionRules:
             )
         }
         rule = SelfCollisionMatrixRule()
-        rule.compute_self_collision_matrix(pr2, number_of_tries_never=200)
+        rule.compute_self_collision_matrix(robot=pr2, number_of_tries_never=200)
         expected_check = CollisionCheck.create_and_validate(base_link, head_pan_link)
         assert expected_check in rule.allowed_collision_pairs
         assert 0 < len(rule.allowed_collision_pairs) < len(collision_checks)
@@ -463,7 +463,7 @@ class TestCollisionRules:
 
         rule = SelfCollisionMatrixRule()
         rule.allowed_collision_bodies = {base_link}
-        rule.compute_self_collision_matrix(pr2, number_of_tries_never=200)
+        rule.compute_self_collision_matrix(robot=pr2, number_of_tries_never=200)
         for collision_check in rule.allowed_collision_pairs:
             assert (
                 base_link != collision_check.body_a

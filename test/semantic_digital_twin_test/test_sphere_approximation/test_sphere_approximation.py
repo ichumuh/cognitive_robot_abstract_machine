@@ -14,6 +14,7 @@ import trimesh
 
 from krrood_spatial_math.spatial_types import HomogeneousTransformationMatrix
 from semantic_digital_twin.spatial_computations.exceptions import (
+    InvalidRadiusLimits,
     InvalidSphereCount,
     ShapeEnclosesNoVolume,
 )
@@ -218,6 +219,27 @@ def test_focus_orders_coverage_and_protrusion(
     )
 
 
+@pytest.mark.parametrize(
+    "surface_share, expected_weight", [(0.0, 1.0), (0.5, 10.0), (1.0, 100.0)]
+)
+def test_loss_weights_are_blended_by_their_ratio(
+    surface_share: float,
+    expected_weight: float,
+) -> None:
+    volume_weights, surface_weights = (
+        SphereApproximationLossWeights(
+            **dict.fromkeys(dataclasses.asdict(zero_weights()), weight)
+        )
+        for weight in (1.0, 100.0)
+    )
+
+    blended = volume_weights.blend(other=surface_weights, other_share=surface_share)
+
+    assert dataclasses.astuple(blended) == pytest.approx(
+        (expected_weight,) * len(dataclasses.fields(blended))
+    )
+
+
 @pytest.mark.parametrize("seed", [0, 1, 2])
 def test_surface_focus_keeps_spheres_inside_a_thin_mesh(
     dumbbell: Mesh, seed: int
@@ -297,7 +319,103 @@ def test_misplaced_sphere_moves_to_the_least_covered_point(flat_box: Box) -> Non
     np.testing.assert_array_equal(moved.centers[0], left_half.centers[0])
 
 
+# %% Limiting the radius
+def test_no_sphere_is_larger_than_the_maximum_radius(flat_box: Box) -> None:
+    """
+    Spheres that would grow larger without a limit stay within it.
+    """
+    maximum_radius = 0.02
+    unlimited, limited = (
+        SphereApproximation(
+            shape=flat_box, sphere_count=4, maximum_radius=radius
+        ).compute_sphere_set()
+        for radius in (np.inf, maximum_radius)
+    )
+
+    assert unlimited.radii.max() > maximum_radius
+    assert limited.radii.max() <= maximum_radius
+
+
+def test_no_sphere_is_smaller_than_the_minimum_radius(flat_box: Box) -> None:
+    """
+    Spheres that would shrink further without a limit stay at or above it.
+    """
+    minimum_radius = 0.04
+    unlimited, limited = (
+        SphereApproximation(
+            shape=flat_box, sphere_count=4, minimum_radius=radius
+        ).compute_sphere_set()
+        for radius in (0.0, minimum_radius)
+    )
+
+    assert unlimited.radii.min() < minimum_radius
+    assert limited.radii.min() >= minimum_radius
+
+
+def test_equal_limits_give_all_spheres_the_same_radius(flat_box: Box) -> None:
+    """
+    Only the centers are optimised when both limits are equal.
+    """
+    radius = 0.03
+
+    sphere_set = SphereApproximation(
+        shape=flat_box, sphere_count=4, minimum_radius=radius, maximum_radius=radius
+    ).compute_sphere_set()
+
+    np.testing.assert_array_equal(sphere_set.radii, np.full(4, radius))
+
+
+def test_a_moved_sphere_keeps_the_minimum_radius(flat_box: Box) -> None:
+    """
+    A sphere moved to where only a smaller one fits still has the minimum radius.
+    """
+    minimum_radius = 0.1
+    approximation = SphereApproximation(
+        shape=flat_box, sphere_count=1, minimum_radius=minimum_radius
+    )
+    outside = SphereSet(
+        centers=np.array([[1.0, 0.0, 0.0]]), radii=np.array([minimum_radius])
+    )
+
+    moved = approximation.move_misplaced_spheres(sphere_set=outside)
+
+    np.testing.assert_array_equal(moved.radii, [minimum_radius])
+
+
+def test_spheres_at_a_small_maximum_radius_have_not_collapsed(flat_box: Box) -> None:
+    """
+    A limit far below the size of the mesh does not make every sphere count as
+    collapsed.
+    """
+    maximum_radius = 0.001
+    approximation = SphereApproximation(
+        shape=flat_box, sphere_count=1, maximum_radius=maximum_radius
+    )
+    sphere_set = SphereSet(centers=np.zeros((1, 3)), radii=np.array([maximum_radius]))
+
+    assert not approximation.misplaced_sphere_mask(sphere_set=sphere_set).any()
+
+
 # %% Invalid inputs
+@pytest.mark.parametrize(
+    "minimum_radius, maximum_radius",
+    [(0.0, 0.0), (0.0, -1.0), (-1.0, 1.0), (2.0, 1.0), (np.inf, np.inf)],
+)
+def test_radius_limits_no_sphere_can_have_are_rejected(
+    flat_box: Box, minimum_radius: float, maximum_radius: float
+) -> None:
+    """
+    The limits have to leave a positive, finite radius, and not be negative.
+    """
+    with pytest.raises(InvalidRadiusLimits):
+        SphereApproximation(
+            shape=flat_box,
+            sphere_count=1,
+            minimum_radius=minimum_radius,
+            maximum_radius=maximum_radius,
+        )
+
+
 def test_mesh_without_volume_is_rejected() -> None:
     """
     A mesh with a hole encloses no volume, so it cannot be approximated.

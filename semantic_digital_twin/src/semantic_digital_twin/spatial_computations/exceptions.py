@@ -98,3 +98,32 @@ class InvalidSphereCount(DataclassException):
 
     def suggest_correction(self) -> str:
         return "Ask for at least one sphere and at most as many spheres as interior points."
+
+
+@dataclass(kw_only=True)
+class InvalidRadiusLimits(DataclassException):
+    """
+    No sphere can have a radius within the limits.
+    """
+
+    minimum_radius: float
+    """
+    The smallest radius allowed, in meters.
+    """
+
+    maximum_radius: float
+    """
+    The largest radius allowed, in meters.
+    """
+
+    def error_message(self) -> str:
+        return (
+            f"Cannot fit spheres with a radius from {self.minimum_radius} m to "
+            f"{self.maximum_radius} m."
+        )
+
+    def suggest_correction(self) -> str:
+        return (
+            "Use a smallest radius that is finite, not negative and at most the "
+            "largest one, which has to be above zero and may be infinite."
+        )

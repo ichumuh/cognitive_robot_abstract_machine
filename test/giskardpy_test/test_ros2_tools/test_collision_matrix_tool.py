@@ -1,4 +1,5 @@
 import importlib.util
+import math
 import os
 import select
 import signal
@@ -6,15 +7,33 @@ import subprocess
 import sys
 import time
 from contextlib import ExitStack, contextmanager
+from dataclasses import dataclass
 from importlib.resources import files
+from pathlib import Path
+from types import ModuleType
 from unittest.mock import MagicMock, patch
 
 import pytest
+from lxml import etree
+from PyQt5.QtCore import QSettings
+from PyQt5.QtWidgets import QApplication
 from typing_extensions import Any, Iterator
 
 from krrood.patterns.called_positionally import called_positionally
+from semantic_digital_twin.adapters.urdf import URDFParser
+from semantic_digital_twin.collision_checking.collision_matrix import CollisionCheck
+from semantic_digital_twin.collision_checking.collision_rules import (
+    SelfCollisionMatrixRule,
+)
+from semantic_digital_twin.collision_checking.collision_sphere_fitting import (
+    SphereFitAccuracy,
+    SphereFitOptions,
+)
 from semantic_digital_twin.collision_checking.collision_spheres import (
     RobotCollisionSpheres,
+)
+from semantic_digital_twin.collision_checking.disabled_collision_reasons import (
+    DisabledCollisionReasons,
 )
 from semantic_digital_twin.robots.pr2 import PR2
 
@@ -94,10 +113,15 @@ def substituted_modules(substitutes: dict[str, Any]) -> Iterator[None]:
 
 
 # Import the tool
-def import_tool(path):
-    spec = importlib.util.spec_from_file_location("collision_matrix_tool", path)
+def import_tool(*, path: str, module_name: str) -> ModuleType:
+    """
+    :param path: The path of the tool.
+    :param module_name: The name to import the tool under.
+    :return: The tool as a module of its own.
+    """
+    spec = importlib.util.spec_from_file_location(module_name, path)
     module = importlib.util.module_from_spec(spec)
-    sys.modules["collision_matrix_tool"] = module
+    sys.modules[module_name] = module
     spec.loader.exec_module(module)
     return module
 
@@ -116,8 +140,16 @@ with substituted_modules(
         "PyQt5.QtWidgets": QtWidgets,
     }
 ):
-    tool = import_tool(tool_path)
-from collision_matrix_tool import SelfCollisionMatrixInterface, DisableCollisionReason
+    tool = import_tool(path=tool_path, module_name="collision_matrix_tool")
+tool_with_qt = import_tool(path=tool_path, module_name="collision_matrix_tool_with_qt")
+from collision_matrix_tool import (
+    DisableCollisionReason,
+    FileChooser,
+    FilePurpose,
+    RobotFile,
+    SelfCollisionMatrixInterface,
+    SphereView,
+)
 
 STARTUP_TIMEOUT_SECONDS = 120
 """
@@ -184,6 +216,440 @@ def test_loading_another_robot_forgets_the_spheres(interface):
     interface.load_urdf(urdf_path=PR2.get_ros_file_path())
 
     assert interface.collision_spheres == RobotCollisionSpheres()
+
+
+def test_spheres_of_disabled_links_are_not_saved(interface, tmp_path):
+    saved_file = tmp_path / "saved.srdf"
+    interface.load_urdf(urdf_path=PR2.get_ros_file_path())
+    interface.load_srdf(srdf_path=str(PR2.srdf_file))
+    links_with_spheres = interface.collision_spheres.spheres_of_links.keys()
+    disabled_link = "r_forearm_link"
+
+    interface.remove_body(body=interface.world.get_body_by_name(disabled_link))
+    interface.safe_srdf(file_path=str(saved_file))
+
+    assert RobotCollisionSpheres.from_srdf(
+        path=saved_file
+    ).spheres_of_links.keys() == links_with_spheres - {disabled_link}
+
+
+@pytest.fixture
+def interface_with_spheres(interface):
+    """
+    :return: An interface that loaded the PR2 and its spheres.
+    """
+    interface.load_urdf(urdf_path=PR2.get_ros_file_path())
+    interface.load_srdf(srdf_path=str(PR2.srdf_file))
+    return interface
+
+
+def test_spheres_are_shown_inside_transparent_meshes(interface_with_spheres):
+    """
+    RViz shows the meshes and the spheres on them at once, each with its own opacity.
+    """
+    view = SphereView(mesh_opacity=0.2, sphere_opacity=0.7)
+
+    interface_with_spheres.show_spheres(selected_bodies=[], view=view)
+
+    shown_spheres = {
+        body.name.name: len(shapes)
+        for body, shapes in (
+            interface_with_spheres.sphere_publisher.shapes_of_bodies.items()
+        )
+    }
+    assert shown_spheres == {
+        link_name: len(spheres)
+        for link_name, spheres in (
+            interface_with_spheres.collision_spheres.spheres_of_links.items()
+        )
+    }
+    assert {
+        shape.color.opacity
+        for shapes in interface_with_spheres.sphere_publisher.shapes_of_bodies.values()
+        for shape in shapes
+    } == {view.sphere_opacity}
+    assert {
+        shape.color.opacity
+        for body in interface_with_spheres.bodies
+        for shape in body.collision.shapes
+    } == {view.mesh_opacity}
+
+
+def test_only_the_selected_links_can_be_shown(interface_with_spheres):
+    selected_body = interface_with_spheres.world.get_body_by_name("r_forearm_link")
+    view = SphereView(only_selected=True)
+
+    interface_with_spheres.show_spheres(selected_bodies=[selected_body], view=view)
+
+    assert list(interface_with_spheres.sphere_publisher.shapes_of_bodies) == [
+        selected_body
+    ]
+    assert {
+        body
+        for body in interface_with_spheres.bodies
+        for shape in body.collision.shapes
+        if shape.color.opacity > 0
+    } == {selected_body}
+
+
+def choose_file(
+    *, settings_file: Path, file: RobotFile, purpose: FilePurpose, answer: str
+) -> str:
+    """
+    Choose a file in a newly started tool.
+
+    :param settings_file: The file in which the tool keeps its settings.
+    :param file: The kind of file to choose.
+    :param purpose: What to choose the file for.
+    :param answer: The path chosen in the dialog, or an empty string to cancel it.
+    :return: The path at which the dialog opened.
+    """
+    chooser = FileChooser(
+        settings=QSettings(str(settings_file), QSettings.IniFormat), parent=MagicMock()
+    )
+    with patch("collision_matrix_tool.QFileDialog") as dialog:
+        open_dialog = {
+            FilePurpose.LOAD: dialog.getOpenFileName,
+            FilePurpose.SAVE: dialog.getSaveFileName,
+        }[purpose]
+        open_dialog.return_value = (answer, "")
+        assert chooser.choose_file(file=file, purpose=purpose) == (answer or None)
+    return open_dialog.call_args.kwargs["directory"]
+
+
+def test_each_file_dialog_opens_at_the_last_file_after_a_restart(tmp_path):
+    settings_file = tmp_path / "settings.ini"
+    chosen_paths = {file: str(tmp_path / f"robot, 1.{file}") for file in RobotFile}
+    for file, path in chosen_paths.items():
+        choose_file(
+            settings_file=settings_file,
+            file=file,
+            purpose=FilePurpose.LOAD,
+            answer=path,
+        )
+
+    assert {
+        file: choose_file(
+            settings_file=settings_file,
+            file=file,
+            purpose=FilePurpose.LOAD,
+            answer="",
+        )
+        for file in RobotFile
+    } == chosen_paths
+
+
+@pytest.mark.parametrize("first_purpose", FilePurpose)
+@pytest.mark.parametrize("second_purpose", FilePurpose)
+def test_loading_and_saving_share_the_last_file(
+    tmp_path, first_purpose, second_purpose
+):
+    settings_file = tmp_path / "settings.ini"
+    chosen_path = str(tmp_path / "robot.srdf")
+    choose_file(
+        settings_file=settings_file,
+        file=RobotFile.SRDF,
+        purpose=first_purpose,
+        answer=chosen_path,
+    )
+
+    assert (
+        choose_file(
+            settings_file=settings_file,
+            file=RobotFile.SRDF,
+            purpose=second_purpose,
+            answer="",
+        )
+        == chosen_path
+    )
+
+
+def test_canceling_a_file_dialog_keeps_the_last_file(tmp_path):
+    settings_file = tmp_path / "settings.ini"
+    chosen_path = str(tmp_path / "robot.urdf")
+
+    opened_at = [
+        choose_file(
+            settings_file=settings_file,
+            file=RobotFile.URDF,
+            purpose=FilePurpose.LOAD,
+            answer=answer,
+        )
+        for answer in (chosen_path, "", "")
+    ]
+
+    assert opened_at == ["", chosen_path, chosen_path]
+
+
+@pytest.fixture(scope="module")
+def qt_application():
+    """
+    :return: A Qt application that needs no screen.
+    """
+    return QApplication(["test", "-platform", "offscreen"])
+
+
+@pytest.fixture
+def fit_options_box(qt_application):
+    """
+    :return: The real inputs for how spheres are fitted.
+    """
+    return tool_with_qt.SphereFitOptionsBox()
+
+
+@dataclass(kw_only=True)
+class LimitsChange:
+    """
+    Numbers entered one after the other as limits, and the limits they lead to.
+    """
+
+    entered_limits: list[tuple[str, int]]
+    """
+    The name of the input and the number entered in it, in their order.
+    """
+
+    resulting_limits: tuple[float, float]
+    """
+    The lower and the upper limit afterwards.
+    """
+
+
+@pytest.mark.parametrize(
+    "change",
+    [
+        LimitsChange(
+            entered_limits=[("fewest_spheres", 5), ("most_spheres", 4)],
+            resulting_limits=(4, 4),
+        ),
+        LimitsChange(
+            entered_limits=[("most_spheres", 4), ("fewest_spheres", 5)],
+            resulting_limits=(5, 5),
+        ),
+        LimitsChange(
+            entered_limits=[("most_spheres", 6), ("fewest_spheres", 3)],
+            resulting_limits=(3, 6),
+        ),
+    ],
+)
+def test_each_sphere_count_limit_moves_the_other_along(fit_options_box, change):
+    inputs = {
+        "fewest_spheres": fit_options_box.fewest_spheres,
+        "most_spheres": fit_options_box.most_spheres,
+    }
+
+    for name, number in change.entered_limits:
+        inputs[name].setValue(number)
+
+    options = fit_options_box.create_options()
+    assert (options.fewest_spheres, options.most_spheres) == change.resulting_limits
+
+
+@pytest.mark.parametrize(
+    "change",
+    [
+        LimitsChange(
+            entered_limits=[
+                ("maximum_radius", 50),
+                ("minimum_radius", 20),
+                ("maximum_radius", 10),
+            ],
+            resulting_limits=(10, 10),
+        ),
+        LimitsChange(
+            entered_limits=[("maximum_radius", 50), ("minimum_radius", 60)],
+            resulting_limits=(60, 60),
+        ),
+        LimitsChange(
+            entered_limits=[("minimum_radius", 20), ("maximum_radius", 1)],
+            resulting_limits=(20, 20),
+        ),
+        LimitsChange(
+            entered_limits=[
+                ("maximum_radius", 50),
+                ("minimum_radius", 20),
+                ("maximum_radius", 0),
+            ],
+            resulting_limits=(20, math.inf),
+        ),
+    ],
+)
+def test_each_radius_limit_moves_the_other_along(fit_options_box, change):
+    """
+    Lifting the upper limit leaves the lower one, and so does setting the upper one
+    again.
+    """
+    inputs = {
+        "minimum_radius": fit_options_box.minimum_radius,
+        "maximum_radius": fit_options_box.maximum_radius,
+    }
+
+    for name, millimeters in change.entered_limits:
+        inputs[name].setValue(millimeters)
+
+    options = fit_options_box.create_options()
+    assert (
+        1000 * options.minimum_radius,
+        1000 * options.maximum_radius,
+    ) == pytest.approx(change.resulting_limits)
+
+
+def test_the_fit_options_start_with_the_defaults(fit_options_box):
+    assert fit_options_box.create_options() == SphereFitOptions()
+
+
+def test_a_target_can_not_be_zero(fit_options_box):
+    fit_options_box.uncovered_depth.setValue(0)
+    fit_options_box.protrusion.setValue(0)
+
+    goal = fit_options_box.create_options().goal
+
+    assert min(goal.uncovered_depth, goal.protrusion) > 0
+
+
+@pytest.mark.parametrize(
+    "distance, text", [(0.048, "48.0 (target 15.0 missed)"), (0.015, "15.0")]
+)
+def test_only_a_missed_target_is_shown_next_to_the_distance(distance, text):
+    assert (
+        tool_with_qt.SphereTable.create_distance_text(distance=distance, target=0.015)
+        == text
+    )
+
+
+def test_typing_a_larger_number_does_not_lower_the_other_limit(fit_options_box):
+    """
+    While 12 is typed, the 1 does not count as a new limit.
+    """
+    fit_options_box.fewest_spheres.setValue(5)
+
+    fit_options_box.most_spheres.lineEdit().setText("1")
+    fit_options_box.most_spheres.lineEdit().setText("12")
+    fit_options_box.most_spheres.interpretText()
+
+    options = fit_options_box.create_options()
+    assert (options.fewest_spheres, options.most_spheres) == (5, 12)
+
+
+def test_saving_keeps_the_reasons_of_the_loaded_srdf_file(interface, tmp_path):
+    loaded_file = Path(
+        files("semantic_digital_twin").joinpath(
+            "../../resources/collision_configs/pr2.srdf"
+        )
+    )
+    saved_file = tmp_path / "saved.srdf"
+    interface.load_urdf(urdf_path=PR2.get_ros_file_path())
+    interface.load_srdf(srdf_path=str(loaded_file))
+    link_pairs = [
+        frozenset({check.body_a.name.name, check.body_b.name.name})
+        for check in interface.self_collision_matrix_rule.allowed_collision_pairs
+    ]
+
+    interface.safe_srdf(file_path=str(saved_file))
+
+    loaded_reasons = DisabledCollisionReasons.from_srdf(path=loaded_file)
+    saved_reasons = DisabledCollisionReasons.from_srdf(path=saved_file)
+    assert saved_reasons.reasons_of_link_pairs == {
+        link_pair: loaded_reasons.reasons_of_link_pairs[link_pair]
+        for link_pair in link_pairs
+    }
+
+
+def test_the_saved_robot_has_the_name_of_the_urdf(interface, tmp_path):
+    saved_file = tmp_path / "saved.srdf"
+    interface.load_urdf(urdf_path=PR2.get_ros_file_path())
+
+    interface.safe_srdf(file_path=str(saved_file))
+
+    urdf_name = URDFParser.from_file(PR2.get_ros_file_path()).parsed.name
+    assert etree.parse(saved_file).getroot().get("name") == urdf_name
+
+
+@pytest.fixture()
+def pr2_interface(interface):
+    """
+    :return: An interface that has loaded the URDF and the SRDF file of the PR2.
+    """
+    interface.load_urdf(urdf_path=PR2.get_ros_file_path())
+    interface.load_srdf(
+        srdf_path=str(
+            files("semantic_digital_twin").joinpath(
+                "../../resources/collision_configs/pr2.srdf"
+            )
+        )
+    )
+    return interface
+
+
+def read_saved_link_pairs(*, interface, path: Path) -> set[frozenset[str]]:
+    """
+    :return: The pairs of links that the interface disables in the file it saves.
+    """
+    interface.safe_srdf(file_path=str(path))
+    return set(DisabledCollisionReasons.from_srdf(path=path).reasons_of_link_pairs)
+
+
+def test_loading_a_urdf_forgets_the_disabled_pairs_of_the_previous_robot(
+    pr2_interface, tmp_path
+):
+    pr2_interface.load_urdf(urdf_path=PR2.get_ros_file_path())
+
+    assert (
+        read_saved_link_pairs(interface=pr2_interface, path=tmp_path / "saved.srdf")
+        == set()
+    )
+
+
+def test_loading_an_srdf_forgets_the_disabled_pairs_of_the_previous_file(
+    pr2_interface, tmp_path
+):
+    """
+    The second file disables only one of the pairs of the first one.
+    """
+    body_a, body_b = next(iter(pr2_interface._reasons))
+    smaller_rule = SelfCollisionMatrixRule(
+        allowed_collision_pairs={CollisionCheck.create_and_validate(body_a, body_b)}
+    )
+    smaller_file = tmp_path / "smaller.srdf"
+    smaller_rule.save_self_collision_matrix(
+        robot_name=pr2_interface.robot_name, file_name=str(smaller_file)
+    )
+
+    pr2_interface.load_srdf(srdf_path=str(smaller_file))
+
+    assert read_saved_link_pairs(
+        interface=pr2_interface, path=tmp_path / "saved.srdf"
+    ) == {frozenset({body_a.name.name, body_b.name.name})}
+
+
+def test_the_computed_reasons_are_shown_for_their_pairs(interface):
+    """
+    A pair that was disabled before and is not computed has no reason any more.
+    """
+    interface.load_urdf(urdf_path=PR2.get_ros_file_path())
+    body_a, body_b, body_c = interface.bodies[:3]
+    interface.add_pair(
+        body_a=body_a, body_b=body_c, reason=DisableCollisionReason.Unknown
+    )
+
+    with patch.object(
+        SelfCollisionMatrixRule,
+        "compute_self_collision_matrix",
+        return_value={
+            CollisionCheck.create_and_validate(body_a, body_b): (
+                DisableCollisionReason.Adjacent
+            ),
+            CollisionCheck.create_and_validate(body_b, body_c): (
+                DisableCollisionReason.Never
+            ),
+        },
+    ):
+        interface.compute_self_collision_matrix(progress_bar=MagicMock())
+
+    assert [
+        interface.get_reason_for_pair(body_a=body_a, body_b=body_b),
+        interface.get_reason_for_pair(body_a=body_b, body_b=body_c),
+        interface.get_reason_for_pair(body_a=body_a, body_b=body_c),
+    ] == [DisableCollisionReason.Adjacent, DisableCollisionReason.Never, None]
 
 
 def test_add_remove_pair(interface):
