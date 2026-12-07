@@ -9,7 +9,9 @@ from dataclasses import dataclass, field
 import pytest
 from visualization_msgs.msg import Marker, MarkerArray
 
-from krrood_spatial_math.spatial_types import HomogeneousTransformationMatrix
+from krrood_spatial_math.spatial_types import (
+    HomogeneousTransformationMatrix3Dimensional,
+)
 from semantic_digital_twin.adapters.ros.visualization.shape_overlay import (
     ShapeOverlayPublisher,
 )
@@ -44,7 +46,7 @@ def spheres_on(body: Body, *, count: int) -> list[Shape]:
     """
     return [
         Sphere(
-            origin=HomogeneousTransformationMatrix.from_xyz_rpy(
+            origin=HomogeneousTransformationMatrix3Dimensional.from_xyz_rpy(
                 x=index, reference_frame=body
             ),
             radius=0.1,
@@ -68,7 +70,7 @@ def overlay(rclpy_node, cylinder_bot_world: World) -> ShapeOverlayPublisher:
 def test_only_the_given_shapes_are_shown(
     overlay: ShapeOverlayPublisher, cylinder_bot_world: World
 ):
-    robot = cylinder_bot_world.get_body_by_name("bot")
+    robot = cylinder_bot_world.get_body_by_name(name="bot")
 
     overlay.show_shapes(shapes_of_bodies={robot: spheres_on(robot, count=2)})
 
@@ -81,7 +83,7 @@ def test_only_the_given_shapes_are_shown(
 def test_shapes_that_are_no_longer_shown_are_deleted(
     overlay: ShapeOverlayPublisher, cylinder_bot_world: World
 ):
-    robot = cylinder_bot_world.get_body_by_name("bot")
+    robot = cylinder_bot_world.get_body_by_name(name="bot")
     overlay.show_shapes(shapes_of_bodies={robot: spheres_on(robot, count=3)})
 
     overlay.show_shapes(shapes_of_bodies={robot: spheres_on(robot, count=1)})
@@ -94,7 +96,7 @@ def test_shapes_that_are_no_longer_shown_are_deleted(
 def test_markers_do_not_replace_those_of_the_bodies(
     overlay: ShapeOverlayPublisher, cylinder_bot_world: World
 ):
-    robot = cylinder_bot_world.get_body_by_name("bot")
+    robot = cylinder_bot_world.get_body_by_name(name="bot")
 
     overlay.show_shapes(shapes_of_bodies={robot: spheres_on(robot, count=1)})
 

@@ -225,7 +225,7 @@ def test_spheres_of_disabled_links_are_not_saved(interface, tmp_path):
     links_with_spheres = interface.collision_spheres.spheres_of_links.keys()
     disabled_link = "r_forearm_link"
 
-    interface.remove_body(body=interface.world.get_body_by_name(disabled_link))
+    interface.remove_body(body=interface.world.get_body_by_name(name=disabled_link))
     interface.safe_srdf(file_path=str(saved_file))
 
     assert RobotCollisionSpheres.from_srdf(
@@ -276,7 +276,7 @@ def test_spheres_are_shown_inside_transparent_meshes(interface_with_spheres):
 
 
 def test_only_the_selected_links_can_be_shown(interface_with_spheres):
-    selected_body = interface_with_spheres.world.get_body_by_name("r_forearm_link")
+    selected_body = interface_with_spheres.world.get_body_by_name(name="r_forearm_link")
     view = SphereView(only_selected=True)
 
     interface_with_spheres.show_spheres(selected_bodies=[selected_body], view=view)
@@ -560,7 +560,7 @@ def test_the_saved_robot_has_the_name_of_the_urdf(interface, tmp_path):
 
     interface.safe_srdf(file_path=str(saved_file))
 
-    urdf_name = URDFParser.from_file(PR2.get_ros_file_path()).parsed.name
+    urdf_name = URDFParser.from_file(file_path=PR2.get_ros_file_path()).parsed.name
     assert etree.parse(saved_file).getroot().get("name") == urdf_name
 
 
@@ -607,7 +607,9 @@ def test_loading_an_srdf_forgets_the_disabled_pairs_of_the_previous_file(
     """
     body_a, body_b = next(iter(pr2_interface._reasons))
     smaller_rule = SelfCollisionMatrixRule(
-        allowed_collision_pairs={CollisionCheck.create_and_validate(body_a, body_b)}
+        allowed_collision_pairs={
+            CollisionCheck.create_and_validate(body_a=body_a, body_b=body_b)
+        }
     )
     smaller_file = tmp_path / "smaller.srdf"
     smaller_rule.save_self_collision_matrix(
@@ -635,10 +637,10 @@ def test_the_computed_reasons_are_shown_for_their_pairs(interface):
         SelfCollisionMatrixRule,
         "compute_self_collision_matrix",
         return_value={
-            CollisionCheck.create_and_validate(body_a, body_b): (
+            CollisionCheck.create_and_validate(body_a=body_a, body_b=body_b): (
                 DisableCollisionReason.Adjacent
             ),
-            CollisionCheck.create_and_validate(body_b, body_c): (
+            CollisionCheck.create_and_validate(body_a=body_b, body_b=body_c): (
                 DisableCollisionReason.Never
             ),
         },

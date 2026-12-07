@@ -289,7 +289,7 @@ class BodySphereFitter:
             the smallest :meth:`SphereFitAccuracy.largest_goal_ratio`.
         :raises ShapeEnclosesNoVolume: If :attr:`can_fit_spheres` is False.
         """
-        shape = Mesh.from_trimesh(self.target_mesh(target=options.target))
+        shape = Mesh.from_trimesh(mesh=self.target_mesh(target=options.target))
         surface_shares = self.surface_shares if options.focus is None else (None,)
         sphere_counts = range(options.fewest_spheres, options.most_spheres + 1)
         attempts_per_count = options.attempts * len(surface_shares)

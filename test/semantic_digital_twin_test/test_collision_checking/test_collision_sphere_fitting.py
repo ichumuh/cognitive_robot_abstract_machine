@@ -10,7 +10,9 @@ from dataclasses import replace
 import pytest
 import trimesh
 
-from krrood_spatial_math.spatial_types import HomogeneousTransformationMatrix
+from krrood_spatial_math.spatial_types import (
+    HomogeneousTransformationMatrix3Dimensional,
+)
 from semantic_digital_twin.collision_checking.collision_sphere_fitting import (
     BodySphereFitter,
     BodySphereHistory,
@@ -42,7 +44,9 @@ def body_with_shapes(shapes: list[Shape]) -> Body:
     """
     :return: A body whose collision shapes are the given ones.
     """
-    return Body(name=PrefixedName("body"), collision=ShapeCollection(shapes))
+    return Body(
+        name=PrefixedName(name="body"), collision=ShapeCollection(shapes=shapes)
+    )
 
 
 def box_at(*, x: float, size: float) -> Box:
@@ -50,8 +54,8 @@ def box_at(*, x: float, size: float) -> Box:
     :return: A cube with edges of the given size, moved along the x-axis.
     """
     return Box(
-        origin=HomogeneousTransformationMatrix.from_xyz_rpy(x=x),
-        scale=Scale(size, size, size),
+        origin=HomogeneousTransformationMatrix3Dimensional.from_xyz_rpy(x=x),
+        scale=Scale(x=size, y=size, z=size),
     )
 
 
@@ -90,7 +94,9 @@ def test_overlapping_shapes_are_fitted_as_one_volume():
 def test_an_open_mesh_is_fitted_by_its_convex_hull():
     cube = trimesh.creation.box((1, 1, 1))
     open_cube = trimesh.Trimesh(vertices=cube.vertices, faces=cube.faces[2:])
-    fitter = BodySphereFitter(body=body_with_shapes([Mesh.from_trimesh(open_cube)]))
+    fitter = BodySphereFitter(
+        body=body_with_shapes([Mesh.from_trimesh(mesh=open_cube)])
+    )
 
     assert fitter.has_open_shape
     assert fitter.collision_mesh.volume == pytest.approx(cube.volume)
@@ -105,7 +111,7 @@ def test_a_flat_shape_cannot_be_fitted():
         vertices=[[0, 0, 0], [1, 0, 0], [1, 1, 0], [0, 1, 0]],
         faces=[[0, 1, 2], [0, 2, 3]],
     )
-    fitter = BodySphereFitter(body=body_with_shapes([Mesh.from_trimesh(flat)]))
+    fitter = BodySphereFitter(body=body_with_shapes([Mesh.from_trimesh(mesh=flat)]))
 
     assert not fitter.can_fit_spheres
 
@@ -419,7 +425,10 @@ def left_right_and_base() -> list[Body]:
     :return: Two bodies of the same shape, and one of another.
     """
     return [
-        Body(name=PrefixedName(name), collision=ShapeCollection([box_at(x=0, size=s)]))
+        Body(
+            name=PrefixedName(name=name),
+            collision=ShapeCollection(shapes=[box_at(x=0, size=s)]),
+        )
         for name, s in (("left", 1), ("right", 1), ("base", 2))
     ]
 

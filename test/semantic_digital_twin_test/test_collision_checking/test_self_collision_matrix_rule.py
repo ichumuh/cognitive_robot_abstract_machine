@@ -44,8 +44,8 @@ def robot() -> MinimalRobot:
     urdf_file = (
         Path(__file__).parent / "resources" / "robot_with_every_disable_reason.urdf"
     )
-    world = URDFParser.from_file(str(urdf_file)).create_world()
-    return MinimalRobot.from_world(world)
+    world = URDFParser.from_file(file_path=str(urdf_file)).create_world()
+    return MinimalRobot.from_world(world=world)
 
 
 def link_names(*, collision_check: CollisionCheck) -> frozenset[str]:
@@ -63,7 +63,7 @@ def test_the_default_position_is_the_center_of_the_limits(
     robot: MinimalRobot, lower: float, upper: float
 ):
     world = robot._world
-    carriage = world.get_body_by_name("carriage")
+    carriage = world.get_body_by_name(name="carriage")
     degree_of_freedom = carriage.parent_connection.raw_dof
     with world.modify_world():
         degree_of_freedom.limits.lower.position = lower
@@ -112,7 +112,7 @@ def test_each_computed_pair_has_the_reason_it_was_disabled_for(robot: MinimalRob
 def test_exactly_the_computed_pairs_without_disabled_links_have_reasons(
     robot: MinimalRobot,
 ):
-    disabled_body = robot._world.get_body_by_name("post")
+    disabled_body = robot._world.get_body_by_name(name="post")
     rule = SelfCollisionMatrixRule(allowed_collision_bodies={disabled_body})
 
     reasons = rule.compute_self_collision_matrix(robot=robot, number_of_tries_never=200)
@@ -129,11 +129,13 @@ def test_fingers_that_are_not_adjacent_are_disabled_for_an_unknown_reason(
     """
     SRDF files have no reason for fingers that touch when their gripper closes.
     """
-    pr2 = pr2_world_state_reset.get_semantic_annotations_by_type(PR2)[0]
+    pr2 = pr2_world_state_reset.get_semantic_annotations_by_type(
+        semantic_annotation_type=PR2
+    )[0]
     adjacent_rule = AllowCollisionForAdjacentPairs()
-    adjacent_rule.update(pr2_world_state_reset)
+    adjacent_rule.update(world=pr2_world_state_reset)
     finger_rule = AllowCollisionBetweenFingers(robot=pr2)
-    finger_rule.update(pr2_world_state_reset)
+    finger_rule.update(world=pr2_world_state_reset)
 
     reasons = SelfCollisionMatrixRule().compute_self_collision_matrix(
         robot=pr2, number_of_tries_always=1, number_of_tries_never=100
@@ -159,17 +161,17 @@ def test_saved_pairs_are_sorted_by_name_whatever_the_ids_of_the_bodies(
     """
     arm, arm_tip, base = (
         Body(
-            name=PrefixedName(name),
+            name=PrefixedName(name=name),
             id=UUID(int=id_number),
-            collision=ShapeCollection([Box(scale=Scale(1, 1, 1))]),
+            collision=ShapeCollection(shapes=[Box(scale=Scale(x=1, y=1, z=1))]),
         )
         for name, id_number in zip(("arm", "arm_tip", "base"), id_numbers, strict=True)
     )
     rule = SelfCollisionMatrixRule(
         allowed_collision_pairs={
-            CollisionCheck.create_and_validate(base, arm_tip),
-            CollisionCheck.create_and_validate(base, arm),
-            CollisionCheck.create_and_validate(arm_tip, arm),
+            CollisionCheck.create_and_validate(body_a=base, body_b=arm_tip),
+            CollisionCheck.create_and_validate(body_a=base, body_b=arm),
+            CollisionCheck.create_and_validate(body_a=arm_tip, body_b=arm),
         }
     )
     srdf_file = tmp_path / "saved.srdf"

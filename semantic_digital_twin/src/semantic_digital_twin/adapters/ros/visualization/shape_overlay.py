@@ -57,7 +57,7 @@ class ShapeOverlayPublisher(VizMarkerPublisher):
         for body, shapes in self.shapes_of_bodies.items():
             self._add_markers_for_shapes(
                 shapes=shapes,
-                marker_ns=self.namespace_prefix + frame_names.assign(body),
+                marker_ns=self.namespace_prefix + frame_names.assign(entity=body),
                 frame_names=frame_names,
             )
         current_ids = {(marker.ns, marker.id) for marker in self.markers.markers}
