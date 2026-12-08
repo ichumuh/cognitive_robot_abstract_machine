@@ -16,7 +16,8 @@ from semantic_digital_twin.adapters.ros.visualization.shape_overlay import (
     ShapeOverlayPublisher,
 )
 from semantic_digital_twin.world import World
-from semantic_digital_twin.world_description.geometry import Color, Shape, Sphere
+from krrood_image.color import Color
+from semantic_digital_twin.world_description.geometry import Shape, Sphere
 from semantic_digital_twin.world_description.world_entity import Body
 
 
