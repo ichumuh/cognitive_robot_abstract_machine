@@ -1,12 +1,10 @@
-PR #1168 (cram2): Check robots against obstacles by collision spheres
-
 Plan
-- Get the PR reviewed and merged; the sphere-fitting-tool PR follows on top of it.
+- Move collision spheres from the collision matrix onto Body (geometry on the body, rule only picks the checks)
 
 Done
-- Spheres in the SRDF, sphere rule, one Bullet object per sphere, tuned PR2 spheres, caster rule.
-- Window and wall tests with and without spheres (176bc1b4df), pushed to origin; PR opened with label new-feature.
+- Body.collision_spheres + update_collision_spheres; robot loads SRDF spheres at setup
+- SubstituteSpheresInExternalChecks holds only the robot; matrix asks is_checked_by_spheres
+- Bullet detector builds sphere objects at sync; tests updated, ORM regenerated, all green (uncommitted)
 
 Next
-- The user drags old_window, sphere_window, old_wall, sphere_wall.webm onto the placeholders in the PR description.
-- Merge sphere-collision-avoidance into sphere-fitting-tool when that branch moves on.
+- Commit and push when asked; PR cram2#1168 becomes api-break (Body ORM schema); update its description
