@@ -1,10 +1,9 @@
 Plan
-- Move collision spheres from the collision matrix onto Body (geometry on the body, rule only picks the checks)
+- Collision spheres live on Body; the rule only picks which checks use them
 
 Done
-- Body.collision_spheres + update_collision_spheres; robot loads SRDF spheres at setup
-- SubstituteSpheresInExternalChecks holds only the robot; matrix asks is_checked_by_spheres
-- Bullet detector builds sphere objects at sync; tests updated, ORM regenerated, all green (uncommitted)
+- Moved spheres onto Body.collision_spheres (d5eda568af), pushed to origin
+- PR cram2#1168 description updated (What breaks section), api-break label added
 
 Next
-- Commit and push when asked; PR cram2#1168 becomes api-break (Body ORM schema); update its description
+- Discuss the api-break with the semDT code owners before review
