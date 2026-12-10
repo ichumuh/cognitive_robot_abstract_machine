@@ -1,9 +1,9 @@
 Plan
-- Collision spheres live on Body; the rule only picks which checks use them
+- A body with collision spheres is checked by them in every check; PR2 on by default
 
 Done
-- Moved spheres onto Body.collision_spheres (d5eda568af), pushed to origin
-- PR cram2#1168 description updated (What breaks section), api-break label added
+- 1c18945f0a pushed: per-check rule removed, shoulder-pan pair off in SRDF, single-pair check returns closest contact
+- One test start pose moved (user's choice); PR cram2#1168 description rewritten, labels unchanged (api-break)
 
 Next
-- Discuss the api-break with the semDT code owners before review
+- Discuss the api-break (PR2 default behaviour, Body schema) with the semDT/Giskard code owners before review
