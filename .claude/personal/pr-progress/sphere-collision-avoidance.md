@@ -3,7 +3,8 @@ Plan
 
 Done
 - 1c18945f0a pushed: per-check rule removed, shoulder-pan pair off in SRDF, single-pair check returns closest contact
-- One test start pose moved (user's choice); PR cram2#1168 description rewritten, labels unchanged (api-break)
+- CollisionSphere and RobotCollisionSpheres replaced by SRDFCollisionSpheres (loads onto and saves from bodies); tests pass, not committed
 
 Next
+- Commit and push the replacement when asked; add it to the PR description's api-break section
 - Discuss the api-break (PR2 default behaviour, Body schema) with the semDT/Giskard code owners before review
