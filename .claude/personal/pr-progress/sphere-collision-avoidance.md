@@ -9,6 +9,7 @@ Done
 - 57c8eafb56 pushed (after merging cram/main): Naren's and Tigul's comments addressed (collision_srdf_file, PR2.base_buffer_zone_distance classproperty, test names); threads resolved, PR description updated
 - f1bebfb47c pushed: update_collision_spheres refuses non-spheres (sunava), c->contact rename that 57c8eafb56 missed; sunava's override-set thread answered by user (leave as is)
 - 3fd521981f pushed: CollisionSRDF owns the SRDF file (matrix and spheres), replaces SRDFCollisionSpheres and SelfCollisionMatrixRule's SRDF methods (Tigul); PR description updated
+- bdc7bc0520 pushed: CollisionSRDF moved to semantic_digital_twin.adapters.srdf; PR description updated
 
 Next
 - Discuss the api-break (PR2 default behaviour, Body schema) with the semDT/Giskard code owners before review
