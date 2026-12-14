@@ -8,7 +8,7 @@ Done
 - ddcac60665 pushed: review of 2026-12-14 addressed, all threads resolved; avoided-contact limit and AllowAlwaysInCollision deliberately unchanged
 - 57c8eafb56 pushed (after merging cram/main): Naren's and Tigul's comments addressed (collision_srdf_file, PR2.base_buffer_zone_distance classproperty, test names); threads resolved, PR description updated
 - f1bebfb47c pushed: update_collision_spheres refuses non-spheres (sunava), c->contact rename that 57c8eafb56 missed; sunava's override-set thread answered by user (leave as is)
+- 3fd521981f pushed: CollisionSRDF owns the SRDF file (matrix and spheres), replaces SRDFCollisionSpheres and SelfCollisionMatrixRule's SRDF methods (Tigul); PR description updated
 
 Next
-- User asks Tigul themselves about the SRDF parser thread (left open)
 - Discuss the api-break (PR2 default behaviour, Body schema) with the semDT/Giskard code owners before review
