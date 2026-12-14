@@ -7,8 +7,8 @@ Done
 - Opened cram2#1185 (per-child contacts in the Bullet bindings), linked from the PR description
 - ddcac60665 pushed: review of 2026-12-14 addressed, all threads resolved; avoided-contact limit and AllowAlwaysInCollision deliberately unchanged
 - 57c8eafb56 pushed (after merging cram/main): Naren's and Tigul's comments addressed (collision_srdf_file, PR2.base_buffer_zone_distance classproperty, test names); threads resolved, PR description updated
+- f1bebfb47c pushed: update_collision_spheres refuses non-spheres (sunava), c->contact rename that 57c8eafb56 missed; sunava's override-set thread answered by user (leave as is)
 
 Next
 - User asks Tigul themselves about the SRDF parser thread (left open)
-- sunava's review (2026-12-14 13:38): stale sphere-body set in PR2's max-avoided override; no Sphere check in update_collision_spheres; not yet answered
 - Discuss the api-break (PR2 default behaviour, Body schema) with the semDT/Giskard code owners before review
