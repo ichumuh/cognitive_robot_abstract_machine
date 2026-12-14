@@ -10,6 +10,8 @@ Done
 - f1bebfb47c pushed: update_collision_spheres refuses non-spheres (sunava), c->contact rename that 57c8eafb56 missed; sunava's override-set thread answered by user (leave as is)
 - 3fd521981f pushed: CollisionSRDF owns the SRDF file (matrix and spheres), replaces SRDFCollisionSpheres and SelfCollisionMatrixRule's SRDF methods (Tigul); PR description updated
 - bdc7bc0520 pushed: CollisionSRDF moved to semantic_digital_twin.adapters.srdf; PR description updated
+- ac60f63030,fad80c84b3 pushed: collision matrix tool survives broken SRDF files (code review 4 and 5) and forgets pairs of the previous file or robot; PR description updated
 
 Next
+- Decide code review 1 (floor contacts use up the PR2 base's slots), 2 (shoulder lift links unchecked without spheres), 3 (AllowAlwaysInCollision counts contacts, not tries)
 - Discuss the api-break (PR2 default behaviour, Body schema) with the semDT/Giskard code owners before review
