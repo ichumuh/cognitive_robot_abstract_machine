@@ -4,7 +4,7 @@ Plan:
 - Address review feedback.
 
 Done:
-- Renamed DerivedGenericParameter.type_fixed_by to derived_type (LucaKro's naming comment), pushed 30b5d760b8, thread replied to and resolved.
+- All three review threads fixed, replied to and resolved: rename type_fixed_by -> derived_type (30b5d760b8); griplink subclass built as itself + unbound ActionServerTask refused at construction (3f76ad2526). PR description updated.
 
 Next:
-- Two griplink.py review threads from ichumuh are still open: subclass of a concrete griplink task can't be built from configuration; GriplinkPresetActionServerTask can be instantiated.
+- Wait for CI (json round trips, Franka/PR2, coraplex griplink plan tests not runnable locally: pr2_controllers_msgs missing).
