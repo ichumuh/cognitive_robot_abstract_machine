@@ -10,7 +10,7 @@ Done
 - 3fd521981f pushed: CollisionSRDF owns the SRDF file (matrix and spheres), replaces SRDFCollisionSpheres and SelfCollisionMatrixRule's SRDF methods (Tigul); PR description updated
 - bdc7bc0520 pushed: CollisionSRDF moved to semantic_digital_twin.adapters.srdf; PR description updated
 - ac60f63030,fad80c84b3 pushed: collision matrix tool survives broken SRDF files (code review 4 and 5) and forgets pairs of the previous file or robot; PR description updated
-- 22ceb244d9 pushed: AllowCollisionWithFloor, PR2 base and front casters ignore Floor bodies (code review 1); PR description updated
+- 22ceb244d9,8d00445fe5 pushed: AllowCollisionWithFloor, PR2 base and front casters ignore Floor bodies (code review 1); PR description updated; CollisionSRDF docstrings completed
 
 Next
 - Follow-up PR (collision matrix tool / sphere fitting): AllowAlwaysInCollision should count a pair once per try, not once per contact (code review 3)
