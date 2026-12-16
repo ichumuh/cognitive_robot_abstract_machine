@@ -1,10 +1,10 @@
-PR: cram2/cognitive_robot_abstract_machine#1228 (tests start Giskard without visualization markers)
+PR: cram2/cognitive_robot_abstract_machine#1228 (tests start Giskard without visualization markers or the tf wait)
 
 Plan:
-- Giskard.publishes_visualization_markers; tests switch it off; measure the CI effect
+- Giskard.publishes_visualization_markers and Giskard.existing_tf_waiting_time; tests switch both off
 
 Done:
-- field, tests, 20 test sites switched off (ab08cf49af); PR opened (ready) with new-feature and api-break; CI: touched files 530 -> 430 worker-s
+- markers off (ab08cf49af; CI: touched files 530 -> 430 worker-s); tf wait configurable, tests use 0 (59aa7543ed; local 498 -> 227 s, 68 passed); title and description updated
 
 Next:
-- Wait for review; next speed-up: the fixed 5 s sleep in TFPublisher.create_with_ignore_existing_tf (~73% of each Giskard setup, ~300 worker-s per CI run); then per-worker ROS_DOMAIN_ID + more xdist workers
+- CI result of 59aa7543ed; then per-worker ROS_DOMAIN_ID + more xdist workers
