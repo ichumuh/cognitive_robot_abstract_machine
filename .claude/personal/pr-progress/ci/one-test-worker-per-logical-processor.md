@@ -7,4 +7,4 @@ Done:
 - workflow change 53183ddfbc, PR opened (maintenance); CI run 49795106612 green: ROS-heavy libs -15..-19%, krrood +6%, short suites +13..+28%; Effect section filled; switched to per-library setting (4c4aa50347), layout tests 23 passed, title and description updated
 
 Next:
-- check the next CI run: the four libraries keep the gain, the rest are back at main; the 4 jobs report "4 workers"
+- run 49812196498 (includes merged #1228): coraplex -24%, sdt -27%, giskardpy ~-22% vs #1228 runs; experiments +13% and failed (stretch process-boundary test: Giskard world update not within 30 s; 12/12 pass with 2 workers, 1/2 with 4) -> proposed dropping experiments from the list; waiting for the user
