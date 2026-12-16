@@ -4,7 +4,7 @@ Plan:
 - PYTEST_XDIST_AUTO_NUM_WORKERS=$(nproc) in the CI test step (ROS domains are already per process); measure every job against main
 
 Done:
-- workflow change 53183ddfbc, PR opened (maintenance); local giskardpy test_ros2_stuff with -n 4: 383 passed
+- workflow change 53183ddfbc, PR opened (maintenance); CI run 49795106612 green: ROS-heavy libs -15..-19%, krrood +6%, short suites +13..+28%; Effect section filled
 
 Next:
-- compare the CI run with recent main runs per job (duration, pytest time, memory); fill the Effect section
+- decide: keep global, or set 4 workers only for giskardpy/coraplex/semantic_digital_twin/experiments via test_environments
