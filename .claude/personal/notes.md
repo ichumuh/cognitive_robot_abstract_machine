@@ -8,7 +8,6 @@ replace any of it: ask Claude to "edit my personal notes" in any session.
 
 ## Pull requests
 
-- Bug-fix PRs must always carry the **`bug`** label.
 - Keep bug-fix PRs focused: one root cause per PR, based off the default
   branch, no unrelated cleanup bundled in.
 - Always include a link to the session that created the PR in the PR
