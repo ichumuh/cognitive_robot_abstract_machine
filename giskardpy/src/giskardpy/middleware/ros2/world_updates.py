@@ -5,6 +5,7 @@ to catch up with before it may read the world.
 
 from __future__ import annotations
 
+import os
 import time
 from dataclasses import dataclass, field
 from datetime import timedelta
@@ -206,11 +207,13 @@ class ClientWorldUpdates:
                 (p.sequence_number for p in self.world_synchronizer.applied_positions),
                 default=0,
             )
-            print(
-                f"[catch-up probe] {outcome} after {self.clock() - started:.2f} s, "
-                f"applied {applied_after - applied_before} updates while waiting "
-                f"(#{applied_before} -> #{applied_after})",
-                flush=True,
+            os.write(
+                2,
+                (
+                    f"[catch-up probe] {outcome} after {self.clock() - started:.2f} s, "
+                    f"applied {applied_after - applied_before} updates while waiting "
+                    f"(#{applied_before} -> #{applied_after})\n"
+                ).encode(),
             )
 
 
