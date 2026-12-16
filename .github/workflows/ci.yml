@@ -62,7 +62,8 @@ jobs:
           if [[ "${{ github.event_name }}" == "pull_request" ]]; then
             since=(--since HEAD^1)
           fi
-          python scripts/select_continuous_integration_jobs.py "${since[@]}"
+          # Reproduction run: only the experiments tests, three times in parallel.
+          echo 'matrix={"include": [{"name": "experiments_1", "libraries": "[\"experiments\"]", "test_paths": "{\"experiments\": [\"test/experiments_test\"]}", "check_rules": false}, {"name": "experiments_2", "libraries": "[\"experiments\"]", "test_paths": "{\"experiments\": [\"test/experiments_test\"]}", "check_rules": false}, {"name": "experiments_3", "libraries": "[\"experiments\"]", "test_paths": "{\"experiments\": [\"test/experiments_test\"]}", "check_rules": false}]}' >> "$GITHUB_OUTPUT"
           cat "$GITHUB_OUTPUT"
 
   test_each_lib:

@@ -62,6 +62,9 @@ krrood = [
     "test/krrood_test/test_namespace_package.py",
 ]
 
+[test_environments.experiments]
+PYTEST_XDIST_AUTO_NUM_WORKERS = "4"
+
 [test_environments.krrood_probabilistic_models]
 # Qt draws the plots of the tests without a display.
 QT_QPA_PLATFORM = "offscreen"
