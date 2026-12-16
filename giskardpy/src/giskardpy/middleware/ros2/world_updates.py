@@ -189,8 +189,29 @@ class ClientWorldUpdates:
             ``timeout``.
         """
         catching_up = CatchingUpWithGiskard(world_updates=self)
-        while not catching_up.has_applied_the_changes_reported_in(report=result):
-            sleep(self.poll_interval.total_seconds())
+        started = self.clock()
+        applied_before = max(
+            (p.sequence_number for p in self.world_synchronizer.applied_positions),
+            default=0,
+        )
+        outcome = "caught up"
+        try:
+            while not catching_up.has_applied_the_changes_reported_in(report=result):
+                sleep(self.poll_interval.total_seconds())
+        except GiskardWorldUpdateNotReceivedError:
+            outcome = "TIMED OUT"
+            raise
+        finally:
+            applied_after = max(
+                (p.sequence_number for p in self.world_synchronizer.applied_positions),
+                default=0,
+            )
+            print(
+                f"[catch-up probe] {outcome} after {self.clock() - started:.2f} s, "
+                f"applied {applied_after - applied_before} updates while waiting "
+                f"(#{applied_before} -> #{applied_after})",
+                flush=True,
+            )
 
 
 @dataclass(kw_only=True)
