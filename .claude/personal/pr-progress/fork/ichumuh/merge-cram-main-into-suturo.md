@@ -9,7 +9,8 @@ Done
   peer RealRobotPlanExecutor. PR description lists SUTURO changes and cram updates.
 
 Next
-- Read the CI of 22430ab9ea once asked (not run locally: full suites, cramera-side pins).
+- CI of 22430ab9ea read: all green but krrood check (69 findings, all in files equal to cram2 main);
+  small_packages tests were skipped behind it.
 - SUTURO's action pins must go to the cramera repository's names.py now.
 - krrood check stays red on ~70 findings in unchanged cram code: user chose to leave them.
 - tiago other_arm_is_moving tests fail locally on clean cram/main too.
