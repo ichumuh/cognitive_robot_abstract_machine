@@ -2,11 +2,12 @@ Plan
 - Get CI of SUTURO#127 (cram main into SUTURO main) green.
 
 Done
-- Merged suturo/main (talk action, speech engine, torso threshold) onto cram APIs.
-- SUTURO analysis engines update the world before answering; SUTURO-side rule findings fixed.
-- SUTURO#132 brings cram's setup_workspace.py (pr2_controllers, franka_description) to the CI image.
+- Merged suturo/main onto cram APIs; SUTURO#132 rebuilt the CI image (merged 2026-12-21).
+- Second CI round fixed: speech nodes ticked by coraplex, talk test on JsonAction, search demo
+  bowl from iai_objects, PumasNavigation moved to giskardpy ros2_nodes, SUTURO actions pinned
+  in cramera_bridge, robokudo world updates; 3 tests updated with the user's approval.
 
 Next
-- Once #132 merges and the image rebuilds, re-run #127's CI.
+- Read the CI of 9125e3e7b6 once it finishes (cramera_bridge tests could not run locally).
 - krrood check stays red on ~70 findings in unchanged cram code: user chose to leave them.
-- 3 tests in test_multi_robot_action_designator fail locally on pre-merge HEAD too.
+- test_a_surface_search_raises_the_torso_just_high_enough fails in CI and on pre-merge HEAD.
