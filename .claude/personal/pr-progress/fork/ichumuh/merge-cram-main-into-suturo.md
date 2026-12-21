@@ -8,6 +8,7 @@ Done
   in cramera_bridge, robokudo world updates; 3 tests updated with the user's approval.
 
 Next
-- Read the CI of 9125e3e7b6 once it finishes (cramera_bridge tests could not run locally).
+- Read the CI of 264b521a10 once it finishes (cramera_bridge tests could not run locally).
 - krrood check stays red on ~70 findings in unchanged cram code: user chose to leave them.
-- test_a_surface_search_raises_the_torso_just_high_enough fails in CI and on pre-merge HEAD.
+- Torso test fixed (264b521a10): it searches with HSRBHeadCenterCamera, since cram made the Xtion the default.
+- PR description lists SUTURO changes and cram updates (#1040..#1220); cram main is 34 PRs further.
