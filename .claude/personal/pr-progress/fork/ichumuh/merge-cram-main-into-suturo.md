@@ -5,7 +5,7 @@ Done
 - Merged suturo/main onto cram APIs; SUTURO#132 rebuilt the CI image (merged 2026-12-21).
 - Second CI round fixed (speech ticking, JsonAction, iai_objects bowl, PumasNavigation to giskardpy,
   robokudo world updates); torso test searches with HSRBHeadCenterCamera (264b521a10).
-- Merged cram main up to #1275 (22430ab9ea): cramera_bridge dropped, split base-goal thresholds,
+- Merged cram main up to #1275 (22430ab9ea), then up to #1221 (3c3633ca1e, no conflicts): cramera_bridge dropped, split base-goal thresholds,
   peer RealRobotPlanExecutor. PR description lists SUTURO changes and cram updates.
 - Review: RoboKudo parameter renames (func, outlier removal, ros_package_name) fixed with tests
   (b4d265a3e0); GPSR tests not runnable locally (face_recognition missing in venv).
